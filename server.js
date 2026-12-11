@@ -9,6 +9,19 @@ const PORT = process.env.PORT || 3000;
 app.use(cors());
 app.use(express.json({ limit: '10mb' }));
 
+// ================= ΔΙΑΓΝΩΣΤΙΚΑ =================
+console.log("--- ΕΛΕΓΧΟΣ ΦΑΚΕΛΩΝ ---");
+console.log("Το __dirname είναι:", __dirname);
+console.log("Περιεχόμενα του __dirname:", fs.readdirSync(__dirname));
+const publicDir = path.join(__dirname, 'public');
+if (fs.existsSync(publicDir)) {
+    console.log("Το public υπάρχει! Περιεχόμενα:", fs.readdirSync(publicDir));
+} else {
+    console.log("ΠΡΟΣΟΧΗ: Ο φάκελος public ΔΕΝ ΥΠΑΡΧΕΙ στο", __dirname);
+}
+console.log("------------------------");
+// ===============================================
+
 const DB_FILE = path.join(__dirname, 'database.json');
 
 if (!fs.existsSync(DB_FILE)) {
@@ -33,25 +46,18 @@ app.post('/api/data', (req, res) => {
     }
 });
 
-// Σερβίρει τα στατικά αρχεία (CSS, JS, HTML)
-app.use(express.static(path.join(__dirname, 'public')));
+// Σερβίρει το frontend
+app.use(express.static(publicDir));
 
-// Σε κάθε άλλη διαδρομή, στείλε το index.html
 app.get('*', (req, res) => {
-    const publicPath = path.join(__dirname, 'public', 'index.html');
-    const rootPath = path.join(__dirname, 'index.html');
-    
-    if (fs.existsSync(publicPath)) {
-        res.sendFile(publicPath);
-    } else if (fs.existsSync(rootPath)) {
-        res.sendFile(rootPath);
+    const filePath = path.join(publicDir, 'index.html');
+    if (fs.existsSync(filePath)) {
+        res.sendFile(filePath);
     } else {
-        res.status(404).send('<h1>Το index.html δεν βρέθηκε!</h1><p>Ελέγξτε τη δομή των φακέλων στο GitHub.</p>');
+        res.status(404).send(`<h1>Το index.html δεν βρέθηκε!</h1><p>Δες τα Logs στο Render για να δεις τι αρχεία υπάρχουν.</p>`);
     }
 });
 
 app.listen(PORT, () => {
     console.log(`Ο Server τρέχει στο port ${PORT}`);
-});
-    console.log(`Server running on port ${PORT}`);
 });
