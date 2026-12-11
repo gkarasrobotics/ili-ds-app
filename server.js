@@ -16,16 +16,24 @@ if (!fs.existsSync(DB_FILE)) {
 }
 
 app.get('/api/data', (req, res) => {
-    const data = JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
-    res.json(data);
+    try {
+        const data = JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
+        res.json(data);
+    } catch(e) {
+        res.json({ users: [], entries: [], groups: [] });
+    }
 });
 
 app.post('/api/data', (req, res) => {
-    fs.writeFileSync(DB_FILE, JSON.stringify(req.body, null, 2));
-    res.json({ success: true });
+    try {
+        fs.writeFileSync(DB_FILE, JSON.stringify(req.body, null, 2));
+        res.json({ success: true });
+    } catch(e) {
+        res.status(500).json({ error: e.message });
+    }
 });
 
-// Σερβίρει στατικά αρχεία από τον φάκελο public
+// Σερβίρει τα στατικά αρχεία (CSS, JS, HTML)
 app.use(express.static(path.join(__dirname, 'public')));
 
 // Σε κάθε άλλη διαδρομή, στείλε το index.html
@@ -33,7 +41,6 @@ app.get('*', (req, res) => {
     const publicPath = path.join(__dirname, 'public', 'index.html');
     const rootPath = path.join(__dirname, 'index.html');
     
-    // Ελέγχει αν το index.html είναι μέσα στο public, ή στο root
     if (fs.existsSync(publicPath)) {
         res.sendFile(publicPath);
     } else if (fs.existsSync(rootPath)) {
@@ -46,19 +53,5 @@ app.get('*', (req, res) => {
 app.listen(PORT, () => {
     console.log(`Ο Server τρέχει στο port ${PORT}`);
 });
-
-// Αποθήκευση δεδομένων
-app.post('/api/data', (req, res) => {
-    fs.writeFileSync(DB_FILE, JSON.stringify(req.body, null, 2));
-    res.json({ success: true });
-});
-
-// Σερβίρει το index.html όταν ανοίγει το link
-app.use(express.static(path.join(__dirname, 'public')));
-app.get('*', (req, res) => {
-    res.sendFile(path.join(__dirname, 'public', 'index.html'));
-});
-
-app.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`);
 });
