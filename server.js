@@ -10,8 +10,8 @@ app.use(express.json({ limit: '10mb' }));
 
 // ====================================================
 // ΒΑΛΕ ΕΔΩ ΤΑ ΔΙΚΑ ΣΟΥ ΚΛΕΙΔΙΑ ΑΠΟ ΤΟ JSONBIN.IO
-const JSONBIN_ID = 'ΒΑΛΕ_ΕΔΩ_ΤΟ_BIN_ID';
-const JSONBIN_KEY = 'ΒΑΛΕ_ΕΔΩ_ΤΟ_MASTER_KEY';
+const JSONBIN_ID = '6b1cea8975de94618d54e9f2';
+const JSONBIN_KEY = '$2a$10$narPYG9d/H3L2dp3fPtmy.lsL4v4ACNpSmZ2oIV.JqHKzx0dlS1hu';
 // ====================================================
 
 const JSONBIN_URL = `https://api.jsonbin.io/v3/b/${JSONBIN_ID}`;
