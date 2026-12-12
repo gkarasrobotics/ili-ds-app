@@ -1,6 +1,5 @@
 const express = require('express');
 const cors = require('cors');
-const fs = require('fs');
 const path = require('path');
 
 const app = express();
@@ -9,53 +8,50 @@ const PORT = process.env.PORT || 3000;
 app.use(cors());
 app.use(express.json({ limit: '10mb' }));
 
-// ================= ΔΙΑΓΝΩΣΤΙΚΑ =================
-console.log("--- ΕΛΕΓΧΟΣ ΦΑΚΕΛΩΝ ---");
-console.log("Το __dirname είναι:", __dirname);
-console.log("Περιεχόμενα του __dirname:", fs.readdirSync(__dirname));
-const publicDir = path.join(__dirname, 'public');
-if (fs.existsSync(publicDir)) {
-    console.log("Το public υπάρχει! Περιεχόμενα:", fs.readdirSync(publicDir));
-} else {
-    console.log("ΠΡΟΣΟΧΗ: Ο φάκελος public ΔΕΝ ΥΠΑΡΧΕΙ στο", __dirname);
-}
-console.log("------------------------");
-// ===============================================
+// ====================================================
+// ΒΑΛΕ ΕΔΩ ΤΑ ΔΙΚΑ ΣΟΥ ΚΛΕΙΔΙΑ ΑΠΟ ΤΟ JSONBIN.IO
+const JSONBIN_ID = 'ΒΑΛΕ_ΕΔΩ_ΤΟ_BIN_ID';
+const JSONBIN_KEY = 'ΒΑΛΕ_ΕΔΩ_ΤΟ_MASTER_KEY';
+// ====================================================
 
-const DB_FILE = path.join(__dirname, 'database.json');
+const JSONBIN_URL = `https://api.jsonbin.io/v3/b/${JSONBIN_ID}`;
 
-if (!fs.existsSync(DB_FILE)) {
-    fs.writeFileSync(DB_FILE, JSON.stringify({ users: [], entries: [], groups: [] }));
-}
-
-app.get('/api/data', (req, res) => {
+// Διάβασμα δεδομένων από το JSONBin
+app.get('/api/data', async (req, res) => {
     try {
-        const data = JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
-        res.json(data);
+        const response = await fetch(`${JSONBIN_URL}/latest`, {
+            headers: { 'X-Master-Key': JSONBIN_KEY }
+        });
+        const result = await response.json();
+        res.json(result.record);
     } catch(e) {
-        res.json({ users: [], entries: [], groups: [] });
-    }
-});
-
-app.post('/api/data', (req, res) => {
-    try {
-        fs.writeFileSync(DB_FILE, JSON.stringify(req.body, null, 2));
-        res.json({ success: true });
-    } catch(e) {
+        console.error("Σφάλμα ανάγνωσης:", e);
         res.status(500).json({ error: e.message });
     }
 });
 
-// Σερβίρει το frontend
-app.use(express.static(publicDir));
-
-app.get('*', (req, res) => {
-    const filePath = path.join(publicDir, 'index.html');
-    if (fs.existsSync(filePath)) {
-        res.sendFile(filePath);
-    } else {
-        res.status(404).send(`<h1>Το index.html δεν βρέθηκε!</h1><p>Δες τα Logs στο Render για να δεις τι αρχεία υπάρχουν.</p>`);
+// Αποθήκευση δεδομένων στο JSONBin
+app.post('/api/data', async (req, res) => {
+    try {
+        await fetch(JSONBIN_URL, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Master-Key': JSONBIN_KEY
+            },
+            body: JSON.stringify(req.body)
+        });
+        res.json({ success: true });
+    } catch(e) {
+        console.error("Σφάλμα αποθήκευσης:", e);
+        res.status(500).json({ error: e.message });
     }
+});
+
+// Σερβίρει το frontend (το index.html)
+app.use(express.static(path.join(__dirname, 'public')));
+app.get('*', (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
 app.listen(PORT, () => {
