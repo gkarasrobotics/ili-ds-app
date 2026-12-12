@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="el">
 <head>
@@ -41,14 +40,17 @@
   th, td { padding: 0.75rem; text-align: left; border-bottom: 1px solid var(--border); }
   th { color: #64748b; font-weight: 600; font-size: 0.8rem; text-transform: uppercase; }
   .text-right { text-align: right; }
+  .sum-col { background: #eaf3e6; font-weight: 700; text-align: center; }
+  .cat-leave { color: #1d4ed8; font-weight: 600; font-size: 0.8rem; }
+  .cat-service { color: #b45309; font-weight: 600; font-size: 0.8rem; }
   .tabs { display: flex; gap: 0.5rem; margin-bottom: 1rem; background: #e2e8f0; padding: 0.3rem; border-radius: 8px; width: fit-content; flex-wrap: wrap; }
   .tab { padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.85rem; color: #64748b; }
   .tab.active { background: white; color: var(--primary); box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
-  .stats { display: flex; gap: 2rem; margin: 1.5rem 0; }
+  .stats { display: flex; gap: 1.6rem; margin: 1.5rem 0; flex-wrap: wrap; }
   .stat-box span:first-child { font-size: 0.75rem; color: #64748b; font-weight: 600; display: block; }
-  .stat-box span:last-child { font-size: 1.8rem; font-weight: bold; color: var(--primary); }
+  .stat-box span:last-child { font-size: 1.6rem; font-weight: bold; color: var(--primary); }
   .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 100; }
-  .modal { background: white; padding: 2rem; border-radius: 10px; width: 400px; max-width: 90%; max-height: 90vh; overflow-y: auto; }
+  .modal { background: white; padding: 2rem; border-radius: 10px; width: 420px; max-width: 90%; max-height: 90vh; overflow-y: auto; }
   .group-item { display: flex; justify-content: space-between; align-items: center; padding: 1rem; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 0.5rem; }
   .list-group { margin-top: 1rem; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
   .list-item { display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 1rem; border-bottom: 1px solid var(--border); background: #fff; }
@@ -69,7 +71,7 @@
 
 <div id="loading-screen" class="container" style="text-align:center; margin-top: 5rem;">
   <h2>Φόρτωση Δεδομένων...</h2>
-  <p style="color: #64748b;">Παρακαλώ περιμένετε να συνδεθείτε με τον διακομιστή.</p>
+  <p style="color: #64748b;">Παρακαλώ περιμένετε.</p>
 </div>
 
 <div id="app-content" class="hidden">
@@ -122,9 +124,19 @@
     <div class="container">
       <div class="card">
         <h2>Νέα Καταχώρηση</h2>
-        <div class="grid-4" style="margin-top:1rem;">
-          <div class="form-group"><label>Άδεια</label><select id="u-leaveType"></select></div>
-          <div class="form-group"><label>Υπηρεσία</label><select id="u-serviceType"></select></div>
+        <p style="color:#64748b; font-size:0.85rem; margin-top:-0.5rem;">
+          Επιλέξτε πρώτα αν πρόκειται για <b>Άδεια</b> ή για <b>Υπηρεσία</b>. Καταχωρείται μόνο το ένα από τα δύο.
+        </p>
+        <div class="grid-3" style="margin-top:1rem;">
+          <div class="form-group">
+            <label>Κατηγορία</label>
+            <select id="u-cat" onchange="toggleUserCat()">
+              <option value="ΑΔΕΙΑ">Άδεια</option>
+              <option value="ΥΠΗΡΕΣΙΑ">Υπηρεσία</option>
+            </select>
+          </div>
+          <div class="form-group" id="u-leave-wrap"><label>Είδος Άδειας</label><select id="u-leaveType"></select></div>
+          <div class="form-group hidden" id="u-service-wrap"><label>Είδος Υπηρεσίας</label><select id="u-serviceType"></select></div>
           <div class="form-group"><label>Έναρξη</label><input type="date" id="u-start"></div>
           <div class="form-group"><label>Λήξη</label><input type="date" id="u-end"></div>
         </div>
@@ -134,7 +146,7 @@
       <div class="card">
         <h2>Οι Καταχωρήσεις Μου</h2>
         <table>
-          <thead><tr><th>Άδεια</th><th>Υπηρεσία</th><th>Έναρξη</th><th>Λήξη</th><th class="text-right">Ημέρες</th><th class="text-right">Ενέργειες</th></tr></thead>
+          <thead><tr><th>Κατηγορία</th><th>Είδος</th><th>Έναρξη</th><th>Λήξη</th><th class="text-right">Ημέρες</th><th class="text-right">Ενέργειες</th></tr></thead>
           <tbody id="u-table-body"></tbody>
         </table>
       </div>
@@ -147,14 +159,15 @@
     <div class="container">
       <div class="card" style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:1rem;">
         <div style="display:flex; align-items:center; gap:1rem;">
-          <label>ΠΕΡΙΟΔΟΣ:</label>
+          <label style="margin:0;">ΠΕΡΙΟΔΟΣ:</label>
           <select id="admin-month" onchange="refreshAll()" style="width:150px;"></select>
           <select id="admin-year" onchange="refreshAll()" style="width:100px;"></select>
         </div>
         <div class="stats">
-          <div class="stat-box"><span>Μέλη με άδειες</span><span id="stat-members">0</span></div>
+          <div class="stat-box"><span>Μέλη</span><span id="stat-members">0</span></div>
           <div class="stat-box"><span>Καταχωρήσεις</span><span id="stat-entries">0</span></div>
-          <div class="stat-box"><span>Σύνολο ημερών</span><span id="stat-days">0</span></div>
+          <div class="stat-box"><span>Ημέρες αδειών</span><span id="stat-leave-days">0</span></div>
+          <div class="stat-box"><span>Ημέρες υπηρεσίας</span><span id="stat-service-days">0</span></div>
         </div>
         <div style="display:flex; gap:0.5rem;">
           <button class="btn btn-primary" onclick="exportTotalExcel()">📄 Excel Λίστας</button>
@@ -168,17 +181,18 @@
         <div class="tab" id="tab-service-types" onclick="switchTab('service-types')">Είδη Υπηρεσίας</div>
         <div class="tab" id="tab-users" onclick="switchTab('users')">Διαχείριση Χρηστών</div>
       </div>
-      
+
       <div class="card" id="content-detailed">
         <h2>Αναλυτικές Καταχωρήσεις</h2>
         <table>
-          <thead><tr><th>Βαθμός</th><th>Επώνυμο</th><th>Όνομα</th><th>Άδεια</th><th>Υπηρεσία</th><th>Έναρξη</th><th>Λήξη</th><th class="text-right">Ημέρες</th><th class="text-right">Ενέργειες</th></tr></thead>
+          <thead><tr><th>Βαθμός</th><th>Επώνυμο</th><th>Όνομα</th><th>Κατηγορία</th><th>Είδος</th><th>Έναρξη</th><th>Λήξη</th><th class="text-right">Ημέρες</th><th class="text-right">Ενέργειες</th></tr></thead>
           <tbody id="admin-table-body"></tbody>
         </table>
       </div>
 
       <div class="card hidden" id="content-summary">
         <h2>Συγκεντρωτικός Πίνακας</h2>
+        <p style="color:#64748b; font-size:0.85rem;">Οι άδειες και η υπηρεσία εμφανίζονται σε ξεχωριστές ομάδες στηλών με δικά τους σύνολα.</p>
         <div style="overflow-x:auto;"><table id="summary-table"><thead id="summary-head"></thead><tbody id="summary-body"></tbody></table></div>
       </div>
 
@@ -225,9 +239,16 @@
 <!-- MODALS -->
 <div id="edit-modal" class="modal-overlay hidden">
   <div class="modal">
-    <h3>Επεξεργασία Άδειας</h3><input type="hidden" id="edit-id">
-    <div class="form-group"><label>Άδεια</label><select id="edit-type"></select></div>
-    <div class="form-group"><label>Υπηρεσία</label><select id="edit-service"></select></div>
+    <h3>Επεξεργασία Καταχώρησης</h3><input type="hidden" id="edit-id">
+    <div class="form-group">
+      <label>Κατηγορία</label>
+      <select id="edit-cat" onchange="toggleEditCat()">
+        <option value="ΑΔΕΙΑ">Άδεια</option>
+        <option value="ΥΠΗΡΕΣΙΑ">Υπηρεσία</option>
+      </select>
+    </div>
+    <div class="form-group" id="edit-leave-wrap"><label>Είδος Άδειας</label><select id="edit-type"></select></div>
+    <div class="form-group hidden" id="edit-service-wrap"><label>Είδος Υπηρεσίας</label><select id="edit-service"></select></div>
     <div class="form-group"><label>Έναρξη</label><input type="date" id="edit-start"></div>
     <div class="form-group"><label>Λήξη</label><input type="date" id="edit-end"></div>
     <button class="btn btn-primary" onclick="saveEdit()">Αποθήκευση</button>
@@ -249,10 +270,17 @@
 
 <div id="admin-add-leave-modal" class="modal-overlay hidden">
   <div class="modal">
-    <h3>Προσθήκη Άδειας για: <br><span id="admin-leave-user-name" style="color:var(--primary);"></span></h3>
+    <h3>Προσθήκη Καταχώρησης για: <br><span id="admin-leave-user-name" style="color:var(--primary);"></span></h3>
     <input type="hidden" id="admin-leave-user-key">
-    <div class="form-group"><label>Άδεια</label><select id="admin-leave-type"></select></div>
-    <div class="form-group"><label>Υπηρεσία</label><select id="admin-leave-service"></select></div>
+    <div class="form-group">
+      <label>Κατηγορία</label>
+      <select id="admin-leave-cat" onchange="toggleAdminCat()">
+        <option value="ΑΔΕΙΑ">Άδεια</option>
+        <option value="ΥΠΗΡΕΣΙΑ">Υπηρεσία</option>
+      </select>
+    </div>
+    <div class="form-group" id="admin-leave-wrap"><label>Είδος Άδειας</label><select id="admin-leave-type"></select></div>
+    <div class="form-group hidden" id="admin-service-wrap"><label>Είδος Υπηρεσίας</label><select id="admin-leave-service"></select></div>
     <div class="form-group"><label>Έναρξη</label><input type="date" id="admin-leave-start"></div>
     <div class="form-group"><label>Λήξη</label><input type="date" id="admin-leave-end"></div>
     <button class="btn btn-primary" onclick="saveAdminLeave()">Αποθήκευση</button>
@@ -264,50 +292,90 @@
 const MONTHS = ["ΙΑΝΟΥΑΡΙΟΣ","ΦΕΒΡΟΥΑΡΙΟΣ","ΜΑΡΤΙΟΣ","ΑΠΡΙΛΙΟΣ","ΜΑΪΟΣ","ΙΟΥΝΙΟΣ","ΙΟΥΛΙΟΣ","ΑΥΓΟΥΣΤΟΣ","ΣΕΠΤΕΜΒΡΙΟΣ","ΟΚΤΩΒΡΙΟΣ","ΝΟΕΜΒΡΙΟΣ","ΔΕΚΕΜΒΡΙΟΣ"];
 const DAYS_OF_WEEK = ["ΚΥΡ","ΔΕΥ","ΤΡΙ","ΤΕΤ","ΠΕΜ","ΠΑΡ","ΣΑΒ"];
 const ADMIN_CODE = "9999";
-const API_URL = '/api/data'; 
+const API_URL = '/api/data';
+const LS_KEY = 'iliDS_db_v2';
 const RANK_WEIGHTS = { "ΣΤΡΑΤΗΓΟΣ": 100, "ΑΝΤΙΣΤΡΑΤΗΓΟΣ": 95, "ΥΠΟΣΤΡΑΤΗΓΟΣ": 90, "ΣΥΝΤΑΓΜΑΤΑΡΧΗΣ": 80, "ΑΝΤΙΣΥΝΤΑΓΜΑΤΑΡΧΗΣ": 70, "ΤΑΓΜΑΤΑΡΧΗΣ": 60, "ΛΟΧΑΓΟΣ": 50, "ΥΠΟΛΟΧΑΓΟΣ": 40, "ΑΝΘΥΠΟΛΟΧΑΓΟΣ": 30, "ΑΝΘΥΠΑΣΠΙΣΤΗΣ": 20, "ΕΠΙΛΟΧΙΑΣ": 15, "ΛΟΧΙΑΣ": 10, "ΔΕΚΑΝΕΑΣ": 5, "ΣΤΡΑΤΙΩΤΗΣ": 1 };
 
 let db = { groups: [], users: [], entries: [], leaveTypes: [], serviceTypes: [] };
 let currentGroup = null, currentUser = null, currentRole = null;
+let USE_LOCAL = false;   // fallback αν δεν υπάρχει διακομιστής
 
+/* ================= ΒΟΗΘΗΤΙΚΕΣ ΚΑΤΗΓΟΡΙΑΣ ================= */
+function catOf(e) {
+  if (!e) return 'ΑΔΕΙΑ';
+  if (e.cat === 'ΥΠΗΡΕΣΙΑ' || e.cat === 'ΑΔΕΙΑ') return e.cat;
+  // παλιές εγγραφές χωρίς cat
+  return (e.serviceType && !e.type) ? 'ΥΠΗΡΕΣΙΑ' : 'ΑΔΕΙΑ';
+}
+function entryLabel(e) {
+  return catOf(e) === 'ΥΠΗΡΕΣΙΑ' ? (e.serviceType || '—') : (e.type || '—');
+}
+
+/* ================= ΦΟΡΤΩΣΗ / ΑΠΟΘΗΚΕΥΣΗ ================= */
 async function loadDBFromServer() {
   try {
     const res = await fetch(API_URL);
-    if(!res.ok) throw new Error("Server error");
-    const data = await res.json();
-    
-    db = data;
-    if(!db.groups || db.groups.length === 0) { db.groups = [{ id: '1', name: 'ΙΛΗ ΔΣ', code: '7777' }]; saveDB(); }
-    if(!db.users) db.users = [];
-    if(!db.entries) db.entries = [];
-    if(!db.leaveTypes || db.leaveTypes.length === 0) { db.leaveTypes = ["ΑΔΕΙΑ ΚΑΝΟΝΙΚΗ","ΑΔΕΙΑ ΑΜΔ","ΑΔΕΙΑ ΤΙΜΗΤΙΚΗ","ΑΠΑΛΛΑΓΗ","ΣΧΟΛΕΙΟ","ΕΤΗΣΙΑ","ΑΔΕΙΑ ΑΝΑΡΡΩΤΙΚΗ","ΑΔΕΙΑ ΑΙΜΟΔΟΤΙΚΗ","ΥΕΕΘΑ","ΕΛΕΥΘΕΡΟΣ ΥΠΗΡΕΣΙΑΣ","ΕΛΕΥΘΕΡΟΣ ΑΣΚΗΣΕΩΝ","ΦΥΛΛΟ ΠΟΡΕΙΑΣ"]; saveDB(); }
-    if(!db.serviceTypes || db.serviceTypes.length === 0) { db.serviceTypes = ["ΠΕΡΙΠΟΛΟ", "ΣΚΟΠΟΣ", "ΓΡΑΦΕΙΟ", "ΜΑΓΕΙΡΕΙΟ", "ΕΞΩΦΥΛΑΚΙΟ"]; saveDB(); }
-
-    db.users.forEach((u, i) => { if(u.order === undefined) u.order = i; });
-    db.users.sort((a,b) => a.order - b.order);
-
-    document.getElementById('loading-screen').classList.add('hidden');
-    document.getElementById('app-content').classList.remove('hidden');
-    showView('groups');
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    db = await res.json();
   } catch (err) {
-    document.getElementById('loading-screen').innerHTML = `<h2 style="color:red;">Σφάλμα Σύνδεσης</h2><p>${err.message}</p><button onclick="location.reload()">Δοκιμή Ξανά</button>`;
+    USE_LOCAL = true;
+    try { db = JSON.parse(localStorage.getItem(LS_KEY) || '{}'); } catch (e) { db = {}; }
+    console.warn("Διακομιστής μη διαθέσιμος — χρήση localStorage.", err);
   }
+
+  if (!db || typeof db !== 'object') db = {};
+  if (!db.groups || db.groups.length === 0) { db.groups = [{ id: '1', name: 'ΙΛΗ ΔΣ', code: '7777' }]; }
+  if (!db.users) db.users = [];
+  if (!db.entries) db.entries = [];
+  if (!db.leaveTypes || db.leaveTypes.length === 0) {
+    db.leaveTypes = ["ΑΔΕΙΑ ΚΑΝΟΝΙΚΗ","ΑΔΕΙΑ ΑΜΔ","ΑΔΕΙΑ ΤΙΜΗΤΙΚΗ","ΑΠΑΛΛΑΓΗ","ΣΧΟΛΕΙΟ","ΕΤΗΣΙΑ","ΑΔΕΙΑ ΑΝΑΡΡΩΤΙΚΗ","ΑΔΕΙΑ ΑΙΜΟΔΟΤΙΚΗ","ΥΕΕΘΑ","ΕΛΕΥΘΕΡΟΣ ΥΠΗΡΕΣΙΑΣ","ΕΛΕΥΘΕΡΟΣ ΑΣΚΗΣΕΩΝ","ΦΥΛΛΟ ΠΟΡΕΙΑΣ"];
+  }
+  if (!db.serviceTypes || db.serviceTypes.length === 0) {
+    db.serviceTypes = ["ΠΕΡΙΠΟΛΟ", "ΣΚΟΠΟΣ", "ΓΡΑΦΕΙΟ", "ΜΑΓΕΙΡΕΙΟ", "ΕΞΩΦΥΛΑΚΙΟ"];
+  }
+
+  // Μετανάστευση παλιών εγγραφών: προσθήκη cat
+  let migrated = false;
+  db.entries.forEach(e => {
+    if (!e.cat) { e.cat = (e.serviceType && !e.type) ? 'ΥΠΗΡΕΣΙΑ' : 'ΑΔΕΙΑ'; migrated = true; }
+  });
+
+  db.users.forEach((u, i) => { if (u.order === undefined) u.order = i; });
+  db.users.sort((a, b) => a.order - b.order);
+
+  if (migrated) await saveDB();
+
+  document.getElementById('loading-screen').classList.add('hidden');
+  document.getElementById('app-content').classList.remove('hidden');
+  showView('groups');
 }
 
 async function saveDB() {
+  if (USE_LOCAL) {
+    localStorage.setItem(LS_KEY, JSON.stringify(db));
+    return;
+  }
   try {
-    await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(db) });
-  } catch(err) { console.error(err); }
+    await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(db)
+    });
+  } catch (err) {
+    USE_LOCAL = true;
+    localStorage.setItem(LS_KEY, JSON.stringify(db));
+    console.warn("Αποτυχία αποστολής — αποθήκευση τοπικά.", err);
+  }
 }
 
 function showView(view) {
   ['groups','login','user','admin'].forEach(v => document.getElementById('view-'+v).classList.add('hidden'));
   document.getElementById('view-'+view).classList.remove('hidden');
-  if(view === 'groups') renderGroups();
+  if (view === 'groups') renderGroups();
 }
 function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 function daysBetween(start, end) { if (!start || !end) return 0; const a = new Date(start + "T00:00:00"), b = new Date(end + "T00:00:00"); return isNaN(a)||isNaN(b)||b<a?0:Math.round((b-a)/86400000)+1; }
-function fmtDate(iso) { if(!iso) return ""; const [y,m,d] = iso.split("-"); return `${d}/${m}/${y}`; }
+function fmtDate(iso) { if (!iso) return ""; const [y,m,d] = iso.split("-"); return `${d}/${m}/${y}`; }
 
 async function refreshAll() {
   await saveDB();
@@ -319,16 +387,16 @@ async function syncUsersFromEntries() {
   let changed = false;
   db.entries.forEach(e => {
     let exists = db.users.find(u => u.groupId === e.groupId && u.rank === e.rank && u.firstName === e.firstName && u.lastName === e.lastName);
-    if(!exists) {
+    if (!exists) {
       const maxOrder = db.users.length > 0 ? Math.max(...db.users.map(u => u.order || 0)) + 1 : 0;
       db.users.push({ id: Date.now().toString()+Math.random(), groupId: e.groupId, rank: e.rank, firstName: e.firstName, lastName: e.lastName, order: maxOrder });
       changed = true;
     }
   });
-  if(changed) await saveDB();
+  if (changed) await saveDB();
 }
 
-// --- DRAG & DROP ---
+/* ================= DRAG & DROP ================= */
 let draggedItemId = null;
 function handleDragStart(e) { draggedItemId = e.currentTarget.dataset.id; e.currentTarget.classList.add('dragging'); }
 function handleDragOver(e) { e.preventDefault(); }
@@ -345,7 +413,7 @@ async function moveUserUp(id) { const idx = db.users.findIndex(u=>u.id===id); if
 async function moveUserDown(id) { const idx = db.users.findIndex(u=>u.id===id); if(idx<db.users.length-1) { const t=db.users[idx]; db.users[idx]=db.users[idx+1]; db.users[idx+1]=t; db.users.forEach((u,i)=>u.order=i); await refreshAll(); } }
 async function autoSortUsers() { if(!confirm("Αυτόματη ταξινόμηση;")) return; db.users.sort((a,b)=>(RANK_WEIGHTS[b.rank.toUpperCase()]||0)-(RANK_WEIGHTS[a.rank.toUpperCase()]||0)||a.lastName.localeCompare(b.lastName)); db.users.forEach((u,i)=>u.order=i); await refreshAll(); }
 
-// --- GROUPS / LOGIN ---
+/* ================= GROUPS / LOGIN ================= */
 function renderGroups() { document.getElementById('groups-list').innerHTML = db.groups.map(g => `<div class="group-item"><div><h3>${g.name}</h3><p>Κωδικός: ${g.code}</p></div><button class="btn btn-primary" onclick="goToLogin('${g.id}')">👤 Είσοδος</button></div>`).join(''); }
 async function createGroup() {
   const name = document.getElementById('new-group-name').value.trim(), code = document.getElementById('new-group-code').value.trim();
@@ -390,72 +458,202 @@ async function attemptLogin() {
 }
 function logout() { currentUser = null; currentGroup = null; currentRole = null; showView('groups'); }
 
-// --- USER ---
+/* ================= USER ================= */
+function toggleUserCat() {
+  const cat = document.getElementById('u-cat').value;
+  document.getElementById('u-leave-wrap').classList.toggle('hidden', cat !== 'ΑΔΕΙΑ');
+  document.getElementById('u-service-wrap').classList.toggle('hidden', cat !== 'ΥΠΗΡΕΣΙΑ');
+}
+
 function renderUserTable() {
   document.getElementById('u-leaveType').innerHTML = db.leaveTypes.map(t => `<option value="${t}">${t}</option>`).join('');
   document.getElementById('u-serviceType').innerHTML = db.serviceTypes.map(t => `<option value="${t}">${t}</option>`).join('');
+  toggleUserCat();
+
   const list = db.entries.filter(e => e.groupId === currentGroup.id && e.rank === currentUser.rank && e.firstName === currentUser.firstName && e.lastName === currentUser.lastName);
-  document.getElementById('u-table-body').innerHTML = !list.length ? `<tr><td colspan="6" style="text-align:center;">Καμία καταχώρηση.</td></tr>` :
-    list.map(e => `<tr><td>${e.type}</td><td>${e.serviceType||'-'}</td><td>${fmtDate(e.start)}</td><td>${fmtDate(e.end)}</td><td class="text-right">${daysBetween(e.start,e.end)}</td><td class="text-right"><button class="btn-danger" onclick="deleteEntry('${e.id}')">Διαγραφή</button></td></tr>`).join('');
+
+  document.getElementById('u-table-body').innerHTML = !list.length
+    ? `<tr><td colspan="6" style="text-align:center;">Καμία καταχώρηση.</td></tr>`
+    : list.map(e => {
+        const cat = catOf(e);
+        const catCls = cat === 'ΥΠΗΡΕΣΙΑ' ? 'cat-service' : 'cat-leave';
+        return `<tr>
+          <td class="${catCls}">${cat}</td>
+          <td>${entryLabel(e)}</td>
+          <td>${fmtDate(e.start)}</td>
+          <td>${fmtDate(e.end)}</td>
+          <td class="text-right">${daysBetween(e.start,e.end)}</td>
+          <td class="text-right"><button class="btn-danger" onclick="deleteEntry('${e.id}')">Διαγραφή</button></td>
+        </tr>`;
+      }).join('');
 }
+
 async function addUserLeave() {
+  const cat = document.getElementById('u-cat').value;
   const start = document.getElementById('u-start').value, end = document.getElementById('u-end').value;
-  if(!start || !end) return document.getElementById('u-error').textContent = "Επιλέξτε ημερομηνίες.";
-  if(new Date(end) < new Date(start)) return document.getElementById('u-error').textContent = "Λάθος σειρά.";
-  db.entries.push({ id: Date.now().toString(), groupId: currentGroup.id, rank: currentUser.rank, firstName: currentUser.firstName, lastName: currentUser.lastName, type: document.getElementById('u-leaveType').value, serviceType: document.getElementById('u-serviceType').value, start, end, createdAt: new Date().toISOString() });
-  document.getElementById('u-start').value = ''; document.getElementById('u-end').value = ''; document.getElementById('u-error').textContent = '';
+  const errEl = document.getElementById('u-error');
+
+  if(!start || !end) { errEl.textContent = "Επιλέξτε ημερομηνίες."; return; }
+  if(new Date(end) < new Date(start)) { errEl.textContent = "Η λήξη δεν μπορεί να είναι πριν την έναρξη."; return; }
+
+  const type = cat === 'ΑΔΕΙΑ' ? document.getElementById('u-leaveType').value : '';
+  const serviceType = cat === 'ΥΠΗΡΕΣΙΑ' ? document.getElementById('u-serviceType').value : '';
+
+  db.entries.push({
+    id: Date.now().toString(),
+    groupId: currentGroup.id,
+    rank: currentUser.rank, firstName: currentUser.firstName, lastName: currentUser.lastName,
+    cat, type, serviceType,
+    start, end, createdAt: new Date().toISOString()
+  });
+
+  document.getElementById('u-start').value = '';
+  document.getElementById('u-end').value = '';
+  errEl.textContent = '';
   await refreshAll();
 }
 async function deleteEntry(id) { if(!confirm("Διαγραφή;")) return; db.entries = db.entries.filter(e => e.id !== id); await refreshAll(); }
 
-// --- ADMIN ---
+/* ================= ADMIN ================= */
 function initAdminFilters() {
   const mSel = document.getElementById('admin-month'), ySel = document.getElementById('admin-year');
   mSel.innerHTML = MONTHS.map((m, i) => `<option value="${i}">${m}</option>`).join('');
   ySel.innerHTML = [new Date().getFullYear(), new Date().getFullYear()+1].map(y => `<option value="${y}">${y}</option>`).join('');
   document.getElementById('new-user-group').innerHTML = db.groups.map(g => `<option value="${g.id}">${g.name}</option>`).join('');
 }
-function getFiltered() { const m = parseInt(document.getElementById('admin-month').value), y = parseInt(document.getElementById('admin-year').value); return db.entries.filter(e => { const d = new Date(e.start+"T00:00:00"); return d.getMonth() === m && d.getFullYear() === y; }); }
-async function switchTab(tab) { ['detailed', 'summary', 'leave-types', 'service-types', 'users'].forEach(t => { document.getElementById('tab-' + t).classList.toggle('active', tab === t); document.getElementById('content-' + t).classList.toggle('hidden', tab !== t); }); await refreshAll(); }
+function getFiltered() {
+  const m = parseInt(document.getElementById('admin-month').value), y = parseInt(document.getElementById('admin-year').value);
+  return db.entries.filter(e => { const d = new Date(e.start+"T00:00:00"); return d.getMonth() === m && d.getFullYear() === y; });
+}
+async function switchTab(tab) {
+  ['detailed','summary','leave-types','service-types','users'].forEach(t => {
+    document.getElementById('tab-' + t).classList.toggle('active', tab === t);
+    document.getElementById('content-' + t).classList.toggle('hidden', tab !== t);
+  });
+  await refreshAll();
+}
+
 function renderAdmin() {
   const filtered = getFiltered();
+  const orderOf = e => { const u = db.users.find(x => x.rank===e.rank && x.firstName===e.firstName && x.lastName===e.lastName); return u ? u.order : 999; };
+
+  const leaveEntries   = filtered.filter(e => catOf(e) === 'ΑΔΕΙΑ');
+  const serviceEntries = filtered.filter(e => catOf(e) === 'ΥΠΗΡΕΣΙΑ');
+
   document.getElementById('stat-members').textContent = new Set(filtered.map(e => `${e.rank}-${e.firstName}-${e.lastName}`)).size;
   document.getElementById('stat-entries').textContent = filtered.length;
-  document.getElementById('stat-days').textContent = filtered.reduce((a, c) => a + daysBetween(c.start, c.end), 0);
-  document.getElementById('admin-table-body').innerHTML = !filtered.length ? `<tr><td colspan="9" style="text-align:center;">Καμία καταχώρηση.</td></tr>` :
-    filtered.sort((a, b) => (db.users.find(x=>x.rank===a.rank&&x.firstName===a.firstName&&x.lastName===a.lastName)?.order||999) - (db.users.find(x=>x.rank===b.rank&&x.firstName===b.firstName&&x.lastName===b.lastName)?.order||999))
-    .map(e => `<tr><td>${e.rank}</td><td>${e.lastName}</td><td>${e.firstName}</td><td>${e.type}</td><td>${e.serviceType||'-'}</td><td>${fmtDate(e.start)}</td><td>${fmtDate(e.end)}</td><td class="text-right">${daysBetween(e.start,e.end)}</td><td class="text-right"><button class="btn-outline" onclick="openEdit('${e.id}')">✎</button><button class="btn-danger" onclick="deleteEntry('${e.id}')">🗑️</button></td></tr>`).join('');
-  const usersLeaves = {};
-  filtered.forEach(e => { if(!usersLeaves[`${e.rank}|${e.firstName}|${e.lastName}`]) usersLeaves[`${e.rank}|${e.firstName}|${e.lastName}`] = {}; if(!usersLeaves[`${e.rank}|${e.firstName}|${e.lastName}`][e.type]) usersLeaves[`${e.rank}|${e.firstName}|${e.lastName}`][e.type] = []; usersLeaves[`${e.rank}|${e.firstName}|${e.lastName}`][e.type].push(`${fmtDate(e.start)} - ${fmtDate(e.end)}`); });
-  document.getElementById('summary-head').innerHTML = `<tr><th>Α/Α</th><th>Βαθμός</th><th>Ονοματεπώνυμο</th>${db.leaveTypes.map(t => `<th>${t}</th>`).join('')}</tr>`;
-  document.getElementById('summary-body').innerHTML = [...db.users].sort((a,b)=>a.order-b.order).map((u, i) => {
-    const leaves = usersLeaves[`${u.rank}|${u.firstName}|${u.lastName}`] || {};
-    return `<tr><td>${i+1}</td><td>${u.rank}</td><td>${u.lastName} ${u.firstName}</td>${db.leaveTypes.map(t => `<td>${leaves[t] ? leaves[t].join('<br>') : '–'}</td>`).join('')}</tr>`;
+  document.getElementById('stat-leave-days').textContent   = leaveEntries.reduce((a,c) => a + daysBetween(c.start, c.end), 0);
+  document.getElementById('stat-service-days').textContent = serviceEntries.reduce((a,c) => a + daysBetween(c.start, c.end), 0);
+
+  // Αναλυτικά
+  document.getElementById('admin-table-body').innerHTML = !filtered.length
+    ? `<tr><td colspan="9" style="text-align:center;">Καμία καταχώρηση.</td></tr>`
+    : filtered.slice().sort((a,b) => orderOf(a) - orderOf(b)).map(e => {
+        const cat = catOf(e);
+        const catCls = cat === 'ΥΠΗΡΕΣΙΑ' ? 'cat-service' : 'cat-leave';
+        return `<tr>
+          <td>${e.rank}</td><td>${e.lastName}</td><td>${e.firstName}</td>
+          <td class="${catCls}">${cat}</td>
+          <td>${entryLabel(e)}</td>
+          <td>${fmtDate(e.start)}</td><td>${fmtDate(e.end)}</td>
+          <td class="text-right">${daysBetween(e.start,e.end)}</td>
+          <td class="text-right">
+            <button class="btn-outline" onclick="openEdit('${e.id}')">✎</button>
+            <button class="btn-danger" onclick="deleteEntry('${e.id}')">🗑️</button>
+          </td></tr>`;
+      }).join('');
+
+  // Συγκεντρωτικός: ξεχωριστά σύνολα αδειών & υπηρεσίας
+  const leaveDays = {}, leaveDates = {}, serviceDays = {}, serviceDates = {};
+  filtered.forEach(e => {
+    const key = `${e.rank}|${e.firstName}|${e.lastName}`;
+    const lab = entryLabel(e);
+    const d = daysBetween(e.start, e.end);
+    const isService = catOf(e) === 'ΥΠΗΡΕΣΙΑ';
+    const daysObj  = isService ? serviceDays  : leaveDays;
+    const datesObj = isService ? serviceDates : leaveDates;
+
+    if(!daysObj[key]) daysObj[key] = {};
+    if(!datesObj[key]) datesObj[key] = {};
+    daysObj[key][lab] = (daysObj[key][lab] || 0) + d;
+    (datesObj[key][lab] = datesObj[key][lab] || []).push(`${fmtDate(e.start)} - ${fmtDate(e.end)}`);
+  });
+
+  const sumOf = o => Object.values(o || {}).reduce((a,b) => a + b, 0);
+  const cell  = arr => (arr && arr.length) ? arr.join('<br>') : '–';
+
+  document.getElementById('summary-head').innerHTML =
+    `<tr><th>Α/Α</th><th>Βαθμός</th><th>Ονοματεπώνυμο</th>` +
+    `<th colspan="${db.leaveTypes.length || 1}" style="text-align:center;background:#1d4ed8;">ΑΔΕΙΕΣ</th>` +
+    `<th colspan="${db.serviceTypes.length || 1}" style="text-align:center;background:#b45309;">ΥΠΗΡΕΣΙΑ</th></tr>` +
+    `<tr><th></th><th></th><th></th>` +
+    db.leaveTypes.map(t => `<th>${t}</th>`).join('') +
+    `<th>ΣΥΝΟΛΟ ΑΔΕΙΩΝ</th>` +
+    db.serviceTypes.map(t => `<th>${t}</th>`).join('') +
+    `<th>ΣΥΝΟΛΟ ΥΠΗΡΕΣΙΑΣ</th></tr>`;
+
+  document.getElementById('summary-body').innerHTML = [...db.users].sort((a,b) => a.order - b.order).map((u, i) => {
+    const key = `${u.rank}|${u.firstName}|${u.lastName}`;
+    return `<tr>
+      <td>${i+1}</td><td>${u.rank}</td><td>${u.lastName} ${u.firstName}</td>
+      ${db.leaveTypes.map(t => `<td>${cell(leaveDates[key] && leaveDates[key][t])}</td>`).join('')}
+      <td class="sum-col">${sumOf(leaveDays[key]) || '–'}</td>
+      ${db.serviceTypes.map(t => `<td>${cell(serviceDates[key] && serviceDates[key][t])}</td>`).join('')}
+      <td class="sum-col">${sumOf(serviceDays[key]) || '–'}</td>
+    </tr>`;
   }).join('');
 }
+
 function renderUsersList() {
   syncUsersFromEntries().then(() => {
-    db.users.sort((a,b)=>a.order-b.order);
-    document.getElementById('users-drag-list').innerHTML = db.users.map(u => `<div class="drag-item" draggable="true" data-id="${u.id}" ondragstart="handleDragStart(event)" ondragover="handleDragOver(event)" ondrop="handleDrop(event)" ondragend="handleDragEnd(event)"><div class="drag-controls"><button class="btn-arrow" onclick="event.stopPropagation(); moveUserUp('${u.id}')">▲</button><div class="drag-handle">⋮⋮</div><button class="btn-arrow" onclick="event.stopPropagation(); moveUserDown('${u.id}')">▼</button></div><div class="drag-content"><div class="drag-info"><strong>${u.rank} ${u.lastName} ${u.firstName}</strong></div><div style="display:flex; gap:0.5rem;"><button class="btn btn-outline" onclick="openAdminLeaveModal('${u.id}')">📅 Άδεια</button><button class="btn btn-outline" onclick="openEditUser('${u.id}')">✎</button><button class="btn-danger" onclick="deleteUser('${u.id}')">🗑️</button></div></div></div>`).join('');
+    db.users.sort((a,b) => a.order - b.order);
+    document.getElementById('users-drag-list').innerHTML = db.users.map(u => `
+      <div class="drag-item" draggable="true" data-id="${u.id}" ondragstart="handleDragStart(event)" ondragover="handleDragOver(event)" ondrop="handleDrop(event)" ondragend="handleDragEnd(event)">
+        <div class="drag-controls">
+          <button class="btn-arrow" onclick="event.stopPropagation(); moveUserUp('${u.id}')">▲</button>
+          <div class="drag-handle">⋮⋮</div>
+          <button class="btn-arrow" onclick="event.stopPropagation(); moveUserDown('${u.id}')">▼</button>
+        </div>
+        <div class="drag-content">
+          <div class="drag-info"><strong>${u.rank} ${u.lastName} ${u.firstName}</strong></div>
+          <div style="display:flex; gap:0.5rem;">
+            <button class="btn btn-outline" onclick="openAdminLeaveModal('${u.id}')">📅 Καταχώρηση</button>
+            <button class="btn btn-outline" onclick="openEditUser('${u.id}')">✎</button>
+            <button class="btn-danger" onclick="deleteUser('${u.id}')">🗑️</button>
+          </div>
+        </div>
+      </div>`).join('');
   });
 }
+
 async function addUser() {
   const groupId = document.getElementById('new-user-group').value, rank = document.getElementById('new-user-rank').value.trim(), fname = document.getElementById('new-user-fname').value.trim(), lname = document.getElementById('new-user-lname').value.trim();
   if(!rank || !fname || !lname) return alert("Συμπληρώστε όλα τα πεδία.");
   db.users.push({ id: Date.now().toString(), groupId, rank, firstName: fname, lastName: lname, order: Math.max(...db.users.map(u => u.order || 0), 0) + 1 });
-  await refreshAll(); document.getElementById('new-user-rank').value = ''; document.getElementById('new-user-fname').value = ''; document.getElementById('new-user-lname').value = '';
+  await refreshAll();
+  document.getElementById('new-user-rank').value = ''; document.getElementById('new-user-fname').value = ''; document.getElementById('new-user-lname').value = '';
 }
 async function deleteUser(id) { if(!confirm("Διαγραφή χρήστη;")) return; db.users = db.users.filter(u => u.id !== id); await refreshAll(); }
 function openEditUser(id) {
   const u = db.users.find(x => x.id === id);
-  document.getElementById('edit-user-id').value = u.id; document.getElementById('edit-user-rank').value = u.rank; document.getElementById('edit-user-fname').value = u.firstName; document.getElementById('edit-user-lname').value = u.lastName;
+  document.getElementById('edit-user-id').value = u.id;
+  document.getElementById('edit-user-rank').value = u.rank;
+  document.getElementById('edit-user-fname').value = u.firstName;
+  document.getElementById('edit-user-lname').value = u.lastName;
   document.getElementById('edit-user-group').innerHTML = db.groups.map(g => `<option value="${g.id}" ${g.id===u.groupId?'selected':''}>${g.name}</option>`).join('');
   document.getElementById('edit-user-modal').classList.remove('hidden');
 }
 async function saveEditUser() {
   const u = db.users.find(x => x.id === document.getElementById('edit-user-id').value);
-  if(u) { u.groupId = document.getElementById('edit-user-group').value; u.rank = document.getElementById('edit-user-rank').value.trim(); u.firstName = document.getElementById('edit-user-fname').value.trim(); u.lastName = document.getElementById('edit-user-lname').value.trim(); await refreshAll(); closeModal('edit-user-modal'); }
+  if(u) {
+    u.groupId = document.getElementById('edit-user-group').value;
+    u.rank = document.getElementById('edit-user-rank').value.trim();
+    u.firstName = document.getElementById('edit-user-fname').value.trim();
+    u.lastName = document.getElementById('edit-user-lname').value.trim();
+    await refreshAll(); closeModal('edit-user-modal');
+  }
 }
+
 function renderLeaveTypes() { document.getElementById('leave-types-list').innerHTML = db.leaveTypes.map((t, i) => `<div class="list-item"><span>${t}</span><button class="btn-danger" onclick="deleteLeaveType(${i})">Διαγραφή</button></div>`).join(''); }
 function renderServiceTypes() { document.getElementById('service-types-list').innerHTML = db.serviceTypes.map((t, i) => `<div class="list-item"><span>${t}</span><button class="btn-danger" onclick="deleteServiceType(${i})">Διαγραφή</button></div>`).join(''); }
 async function addLeaveType() { const input = document.getElementById('new-leave-type-input'), val = input.value.trim().toUpperCase(); if(val && !db.leaveTypes.includes(val)) { db.leaveTypes.push(val); await refreshAll(); } input.value = ''; }
@@ -463,67 +661,184 @@ async function deleteLeaveType(index) { if(!confirm("Διαγραφή;")) return
 async function addServiceType() { const input = document.getElementById('new-service-type-input'), val = input.value.trim().toUpperCase(); if(val && !db.serviceTypes.includes(val)) { db.serviceTypes.push(val); await refreshAll(); } input.value = ''; }
 async function deleteServiceType(index) { if(!confirm("Διαγραφή;")) return; db.serviceTypes.splice(index, 1); await refreshAll(); }
 
+/* ---------- ADMIN: προσθήκη καταχώρησης για χρήστη ---------- */
+function toggleAdminCat() {
+  const cat = document.getElementById('admin-leave-cat').value;
+  document.getElementById('admin-leave-wrap').classList.toggle('hidden', cat !== 'ΑΔΕΙΑ');
+  document.getElementById('admin-service-wrap').classList.toggle('hidden', cat !== 'ΥΠΗΡΕΣΙΑ');
+}
 function openAdminLeaveModal(userId) {
   const u = db.users.find(x => x.id === userId);
-  document.getElementById('admin-leave-user-name').textContent = `${u.rank} ${u.lastName} ${u.firstName}`; document.getElementById('admin-leave-user-key').value = userId;
-  document.getElementById('admin-leave-type').innerHTML = db.leaveTypes.map(t => `<option value="${t}">${t}</option>`).join(''); document.getElementById('admin-leave-service').innerHTML = db.serviceTypes.map(t => `<option value="${t}">${t}</option>`).join('');
-  document.getElementById('admin-leave-start').value = ''; document.getElementById('admin-leave-end').value = ''; document.getElementById('admin-add-leave-modal').classList.remove('hidden');
+  document.getElementById('admin-leave-user-name').textContent = `${u.rank} ${u.lastName} ${u.firstName}`;
+  document.getElementById('admin-leave-user-key').value = userId;
+  document.getElementById('admin-leave-cat').value = 'ΑΔΕΙΑ';
+  document.getElementById('admin-leave-type').innerHTML = db.leaveTypes.map(t => `<option value="${t}">${t}</option>`).join('');
+  document.getElementById('admin-leave-service').innerHTML = db.serviceTypes.map(t => `<option value="${t}">${t}</option>`).join('');
+  document.getElementById('admin-leave-start').value = '';
+  document.getElementById('admin-leave-end').value = '';
+  toggleAdminCat();
+  document.getElementById('admin-add-leave-modal').classList.remove('hidden');
 }
 async function saveAdminLeave() {
   const u = db.users.find(x => x.id === document.getElementById('admin-leave-user-key').value);
   const start = document.getElementById('admin-leave-start').value, end = document.getElementById('admin-leave-end').value;
+  const cat = document.getElementById('admin-leave-cat').value;
   if(!start || !end) return alert("Επιλέξτε ημερομηνίες.");
-  db.entries.push({ id: Date.now().toString(), groupId: u.groupId, rank: u.rank, firstName: u.firstName, lastName: u.lastName, type: document.getElementById('admin-leave-type').value, serviceType: document.getElementById('admin-leave-service').value, start, end, createdAt: new Date().toISOString() });
-  closeModal('admin-add-leave-modal'); await refreshAll();
+  if(new Date(end) < new Date(start)) return alert("Η λήξη δεν μπορεί να είναι πριν την έναρξη.");
+
+  db.entries.push({
+    id: Date.now().toString(),
+    groupId: u.groupId, rank: u.rank, firstName: u.firstName, lastName: u.lastName,
+    cat,
+    type: cat === 'ΑΔΕΙΑ' ? document.getElementById('admin-leave-type').value : '',
+    serviceType: cat === 'ΥΠΗΡΕΣΙΑ' ? document.getElementById('admin-leave-service').value : '',
+    start, end, createdAt: new Date().toISOString()
+  });
+  closeModal('admin-add-leave-modal');
+  await refreshAll();
+}
+
+/* ---------- Επεξεργασία καταχώρησης ---------- */
+function toggleEditCat() {
+  const cat = document.getElementById('edit-cat').value;
+  document.getElementById('edit-leave-wrap').classList.toggle('hidden', cat !== 'ΑΔΕΙΑ');
+  document.getElementById('edit-service-wrap').classList.toggle('hidden', cat !== 'ΥΠΗΡΕΣΙΑ');
 }
 function openEdit(id) {
   const e = db.entries.find(x => x.id === id);
-  document.getElementById('edit-id').value = e.id; document.getElementById('edit-type').innerHTML = db.leaveTypes.map(t => `<option value="${t}" ${t===e.type?'selected':''}>${t}</option>`).join(''); document.getElementById('edit-service').innerHTML = db.serviceTypes.map(t => `<option value="${t}" ${t===e.serviceType?'selected':''}>${t}</option>`).join('');
-  document.getElementById('edit-start').value = e.start; document.getElementById('edit-end').value = e.end; document.getElementById('edit-modal').classList.remove('hidden');
+  document.getElementById('edit-id').value = e.id;
+  document.getElementById('edit-cat').value = catOf(e);
+  document.getElementById('edit-type').innerHTML = db.leaveTypes.map(t => `<option value="${t}" ${t===e.type?'selected':''}>${t}</option>`).join('');
+  document.getElementById('edit-service').innerHTML = db.serviceTypes.map(t => `<option value="${t}" ${t===e.serviceType?'selected':''}>${t}</option>`).join('');
+  document.getElementById('edit-start').value = e.start;
+  document.getElementById('edit-end').value = e.end;
+  toggleEditCat();
+  document.getElementById('edit-modal').classList.remove('hidden');
 }
 async function saveEdit() {
   const e = db.entries.find(x => x.id === document.getElementById('edit-id').value);
-  if(e) { e.type = document.getElementById('edit-type').value; e.serviceType = document.getElementById('edit-service').value; e.start = document.getElementById('edit-start').value; e.end = document.getElementById('edit-end').value; await refreshAll(); closeModal('edit-modal'); }
+  if(!e) return;
+  const cat = document.getElementById('edit-cat').value;
+  const start = document.getElementById('edit-start').value, end = document.getElementById('edit-end').value;
+  if(!start || !end) return alert("Επιλέξτε ημερομηνίες.");
+  if(new Date(end) < new Date(start)) return alert("Η λήξη δεν μπορεί να είναι πριν την έναρξη.");
+
+  e.cat = cat;
+  e.type = cat === 'ΑΔΕΙΑ' ? document.getElementById('edit-type').value : '';
+  e.serviceType = cat === 'ΥΠΗΡΕΣΙΑ' ? document.getElementById('edit-service').value : '';
+  e.start = start; e.end = end;
+
+  await refreshAll(); closeModal('edit-modal');
 }
 
-// --- EXCEL EXPORTS ---
+/* ================= EXCEL EXPORTS ================= */
 function downloadExcel(filename, htmlContent) {
-  const template = `\uFEFF<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="UTF-8"><!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>Αδειες</x:Name><x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]--><style>table{border-collapse:collapse;font-family:Arial,sans-serif;width:100%;}th,td{border:2px solid #000;padding:8px;text-align:center!important;vertical-align:middle;white-space:normal!important;word-wrap:break-word;mso-data-placement:same-cell;font-size:12px;}th{background-color:#2d432a;color:#ffffff;font-weight:bold;font-size:14px;}.title{background-color:#ffeb3b;color:#000;font-size:18px;font-weight:bold;}.legend-title{background-color:#2d432a;color:#ffffff;font-weight:bold;}.legend-cell{background-color:#e2e8f0;font-weight:bold;}.weekend{background-color:#ffebee;color:#c62828;font-weight:bold;}.total-col{background-color:#b6d7a8;font-weight:bold;font-size:14px;}.name-col{background-color:#e3f2fd;font-weight:bold;}.row-alt{background-color:#f9f9f9;}</style></head><body>${htmlContent}</body></html>`;
+  const template = `\uFEFF<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="UTF-8"><!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>Αδειες</x:Name><x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]--><style>table{border-collapse:collapse;font-family:Arial,sans-serif;width:100%;}th,td{border:2px solid #000;padding:8px;text-align:center!important;vertical-align:middle;white-space:normal!important;word-wrap:break-word;mso-data-placement:same-cell;font-size:12px;}th{background-color:#2d432a;color:#ffffff;font-weight:bold;font-size:14px;}.title{background-color:#ffeb3b;color:#000;font-size:18px;font-weight:bold;}.legend-title{background-color:#2d432a;color:#ffffff;font-weight:bold;}.legend-cell{background-color:#e2e8f0;font-weight:bold;}.weekend{background-color:#ffebee;color:#c62828;font-weight:bold;}.total-col{background-color:#b6d7a8;font-weight:bold;font-size:14px;}.name-col{background-color:#e3f2fd;font-weight:bold;}.row-alt{background-color:#f9f9f9;}.leave-cell{background-color:#e8f0fe;}.service-cell{background-color:#fdf1e0;}</style></head><body>${htmlContent}</body></html>`;
   const blob = new Blob([template], {type:'application/vnd.ms-excel'}), link = document.createElement("a"), url = URL.createObjectURL(blob);
   link.href = url; link.download = filename + ".xls"; document.body.appendChild(link); link.click(); document.body.removeChild(link);
 }
+
 function exportTotalExcel() {
-  let filtered = getFiltered(); if(!filtered.length) return alert("Καμία καταχώρηση.");
+  let filtered = getFiltered();
+  if(!filtered.length) return alert("Καμία καταχώρηση.");
   const month = MONTHS[document.getElementById('admin-month').value], year = document.getElementById('admin-year').value;
-  filtered.sort((a, b) => (db.users.find(x=>x.rank===a.rank&&x.firstName===a.firstName&&x.lastName===a.lastName)?.order||999) - (db.users.find(x=>x.rank===b.rank&&x.firstName===b.firstName&&x.lastName===b.lastName)?.order||999));
-  let html = `<table><tr><td colspan="8" class="title">ΙΛΗ ΔΣ — Αναλυτικές Καταχωρήσεις — ${month} ${year}</td></tr><tr><th>Βαθμός</th><th>Επώνυμο</th><th>Όνομα</th><th>Είδος Άδειας</th><th>Υπηρεσία</th><th>Έναρξη</th><th>Λήξη</th><th>Ημέρες</th></tr>`;
-  filtered.forEach((e, index) => { html += `<tr class="${index%2===0?'':'row-alt'}"><td class="name-col">${e.rank}</td><td class="name-col">${e.lastName}</td><td class="name-col">${e.firstName}</td><td>${e.type}</td><td>${e.serviceType||'-'}</td><td>${fmtDate(e.start)}</td><td>${fmtDate(e.end)}</td><td class="total-col">${daysBetween(e.start,e.end)}</td></tr>`; });
-  downloadExcel(`Analytikes_Adeies_${month}_${year}`, html + '</table>');
+  const orderOf = e => { const u = db.users.find(x => x.rank===e.rank && x.firstName===e.firstName && x.lastName===e.lastName); return u ? u.order : 999; };
+  filtered = filtered.slice().sort((a,b) => orderOf(a) - orderOf(b));
+
+  let html = `<table><tr><td colspan="8" class="title">ΙΛΗ ΔΣ — Αναλυτικές Καταχωρήσεις — ${month} ${year}</td></tr>`
+    + `<tr><th>Βαθμός</th><th>Επώνυμο</th><th>Όνομα</th><th>Κατηγορία</th><th>Είδος</th><th>Έναρξη</th><th>Λήξη</th><th>Ημέρες</th></tr>`;
+
+  filtered.forEach((e, index) => {
+    const cat = catOf(e);
+    const cellCls = cat === 'ΥΠΗΡΕΣΙΑ' ? 'service-cell' : 'leave-cell';
+    html += `<tr class="${index%2===0?'':'row-alt'}">
+      <td class="name-col">${e.rank}</td>
+      <td class="name-col">${e.lastName}</td>
+      <td class="name-col">${e.firstName}</td>
+      <td class="${cellCls}">${cat}</td>
+      <td class="${cellCls}">${entryLabel(e)}</td>
+      <td>${fmtDate(e.start)}</td>
+      <td>${fmtDate(e.end)}</td>
+      <td class="total-col">${daysBetween(e.start,e.end)}</td>
+    </tr>`;
+  });
+
+  const leaveDays = filtered.filter(e => catOf(e)==='ΑΔΕΙΑ').reduce((a,c)=>a+daysBetween(c.start,c.end),0);
+  const serviceDays = filtered.filter(e => catOf(e)==='ΥΠΗΡΕΣΙΑ').reduce((a,c)=>a+daysBetween(c.start,c.end),0);
+  html += `<tr><td colspan="7" style="text-align:right;font-weight:bold;">ΣΥΝΟΛΟ ΗΜΕΡΩΝ ΑΔΕΙΩΝ</td><td class="total-col">${leaveDays}</td></tr>`;
+  html += `<tr><td colspan="7" style="text-align:right;font-weight:bold;">ΣΥΝΟΛΟ ΗΜΕΡΩΝ ΥΠΗΡΕΣΙΑΣ</td><td class="total-col">${serviceDays}</td></tr>`;
+
+  downloadExcel(`Analytikes_${month}_${year}`, html + '</table>');
 }
+
 function exportCalendarExcel() {
-  const month = parseInt(document.getElementById('admin-month').value), year = parseInt(document.getElementById('admin-year').value), daysInMonth = new Date(year, month + 1, 0).getDate();
+  const month = parseInt(document.getElementById('admin-month').value), year = parseInt(document.getElementById('admin-year').value);
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
   const filtered = getFiltered(), usersMap = {};
-  filtered.forEach(e => { const key = `${e.rank}|${e.firstName}|${e.lastName}`; if(!usersMap[key]) usersMap[key] = []; usersMap[key].push(e); });
-  const getAbbr = (type) => { const stat={"ΑΔΕΙΑ ΚΑΝΟΝΙΚΗ":"ΚΑ","ΑΔΕΙΑ ΑΜΔ":"ΑΜΔ","ΑΔΕΙΑ ΤΙΜΗΤΙΚΗ":"ΤΙΜ","ΑΠΑΛΛΑΓΗ":"ΑΠ","ΣΧΟΛΕΙΟ":"ΣΧΟΛ","ΕΤΗΣΙΑ":"ΕΤ","ΑΔΕΙΑ ΑΝΑΡΡΩΤΙΚΗ":"ΑΝΑΡ","ΑΔΕΙΑ ΑΙΜΟΔΟΤΙΚΗ":"ΑΙΜ","ΥΕΕΘΑ":"ΥΕΕΘΑ","ΕΛΕΥΘΕΡΟΣ ΥΠΗΡΕΣΙΑΣ":"ΕΥ","ΕΛΕΥΘΕΡΟΣ ΑΣΚΗΣΕΩΝ":"ΕΑ","ΦΥΛΛΟ ΠΟΡΕΙΑΣ":"ΦΠ"}; return stat[type] || type.substring(0,3).toUpperCase(); };
-  let html = `<table><tr><td colspan="${daysInMonth + 2}" class="title" style="font-size:20px;padding:10px;">ΙΛΗ ΔΣ — ΠΡΟΓΡΑΜΜΑΤΙΣΜΟΣ ΑΔΕΙΩΝ — ${MONTHS[month]} ${year}</td></tr><tr><th style="width:180px;">ΒΑΘΜΟΣ & ΟΝΟΜΑΤΕΠΩΝΥΜΟ</th>`;
+
+  filtered.forEach(e => {
+    const key = `${e.rank}|${e.firstName}|${e.lastName}`;
+    if(!usersMap[key]) usersMap[key] = [];
+    usersMap[key].push(e);
+  });
+
+  const abbrMap = {
+    "ΑΔΕΙΑ ΚΑΝΟΝΙΚΗ":"ΚΑ","ΑΔΕΙΑ ΑΜΔ":"ΑΜΔ","ΑΔΕΙΑ ΤΙΜΗΤΙΚΗ":"ΤΙΜ","ΑΠΑΛΛΑΓΗ":"ΑΠ","ΣΧΟΛΕΙΟ":"ΣΧΟΛ","ΕΤΗΣΙΑ":"ΕΤ",
+    "ΑΔΕΙΑ ΑΝΑΡΡΩΤΙΚΗ":"ΑΝΑΡ","ΑΔΕΙΑ ΑΙΜΟΔΟΤΙΚΗ":"ΑΙΜ","ΥΕΕΘΑ":"ΥΕΕΘΑ","ΕΛΕΥΘΕΡΟΣ ΥΠΗΡΕΣΙΑΣ":"ΕΥ",
+    "ΕΛΕΥΘΕΡΟΣ ΑΣΚΗΣΕΩΝ":"ΕΑ","ΦΥΛΛΟ ΠΟΡΕΙΑΣ":"ΦΠ",
+    "ΠΕΡΙΠΟΛΟ":"ΠΕΡ","ΣΚΟΠΟΣ":"ΣΚΟ","ΓΡΑΦΕΙΟ":"ΓΡ","ΜΑΓΕΙΡΕΙΟ":"ΜΑΓ","ΕΞΩΦΥΛΑΚΙΟ":"ΕΞ"
+  };
+  const getAbbr = t => { if(!t) return ''; return abbrMap[t] || t.substring(0,3).toUpperCase(); };
+
+  let html = `<table><tr><td colspan="${daysInMonth + 2}" class="title" style="font-size:20px;padding:10px;">ΙΛΗ ΔΣ — ΠΡΟΓΡΑΜΜΑΤΙΣΜΟΣ — ${MONTHS[month]} ${year}</td></tr>`;
+  html += `<tr><th style="width:180px;">ΒΑΘΜΟΣ &amp; ΟΝΟΜΑΤΕΠΩΝΥΜΟ</th>`;
   for (let i = 1; i <= daysInMonth; i++) html += `<th style="width:30px;">${i}</th>`;
-  html += `<th>ΣΥΝΟΛΟ</th></tr><tr><td class="legend-title">ΗΜΕΡΑ</td>`;
-  for (let i = 1; i <= daysInMonth; i++) { const d = new Date(year, month, i); const w = d.getDay()===0||d.getDay()===6; html += `<td class="legend-cell" style="${w?'background-color:#ffebee;color:#c62828;':''}">${DAYS_OF_WEEK[d.getDay()]}</td>`; }
+  html += `<th>ΣΥΝΟΛΟ</th></tr>`;
+
+  html += `<tr><td class="legend-title">ΗΜΕΡΑ</td>`;
+  for (let i = 1; i <= daysInMonth; i++) {
+    const d = new Date(year, month, i), w = d.getDay()===0 || d.getDay()===6;
+    html += `<td class="legend-cell" style="${w?'background-color:#ffebee;color:#c62828;':''}">${DAYS_OF_WEEK[d.getDay()]}</td>`;
+  }
   html += `<td class="legend-title">-</td></tr>`;
-  db.users.sort((a,b)=>a.order-b.order).forEach(u => {
-    const key = `${u.rank}|${u.firstName}|${u.lastName}`; const userEntries = usersMap[key] || [];
-    html += `<tr><td class="name-col">${u.rank} ${u.lastName} ${u.firstName}</td>`; let total = 0;
+
+  db.users.slice().sort((a,b)=>a.order-b.order).forEach(u => {
+    const key = `${u.rank}|${u.firstName}|${u.lastName}`;
+    const userEntries = usersMap[key] || [];
+    html += `<tr><td class="name-col">${u.rank} ${u.lastName} ${u.firstName}</td>`;
+    let total = 0;
     for (let i = 1; i <= daysInMonth; i++) {
-      const curr = new Date(year, month, i); let codes = [];
-      userEntries.forEach(e => { const s = new Date(e.start+"T00:00:00"), en = new Date(e.end+"T00:00:00"); if(curr >= s && curr <= en) { const ab = getAbbr(e.type); if(!codes.includes(ab)) codes.push(ab); } });
-      const w = curr.getDay()===0||curr.getDay()===6, txt = codes.join(' / ');
-      html += `<td class="${w?'weekend':''}">${txt}</td>`; if(txt) total++;
+      const curr = new Date(year, month, i);
+      let codes = [];
+      userEntries.forEach(e => {
+        const s = new Date(e.start+"T00:00:00"), en = new Date(e.end+"T00:00:00");
+        if(curr >= s && curr <= en) {
+          const lab = catOf(e) === 'ΥΠΗΡΕΣΙΑ' ? e.serviceType : e.type;
+          const ab = getAbbr(lab);
+          if(ab && !codes.includes(ab)) codes.push(ab);
+        }
+      });
+      const w = curr.getDay()===0 || curr.getDay()===6;
+      const txt = codes.join(' / ');
+      html += `<td class="${w?'weekend':''}">${txt}</td>`;
+      if(txt) total++;
     }
     html += `<td class="total-col">${total}</td></tr>`;
   });
-  html += `<tr><td colspan="${daysInMonth + 2}" style="border:none;height:20px;"></td></tr><tr><td colspan="${daysInMonth + 2}" class="legend-title" style="font-size:16px;">ΥΠΟΜΝΗΜΑ ΣΥΝΤΟΜΟΓΡΑΦΙΩΝ</td></tr>`;
-  db.leaveTypes.forEach(t => { html += `<tr><td colspan="2" class="legend-cell">${t}</td><td colspan="2" class="legend-cell" style="color:#2d432a;">${getAbbr(t)}</td><td colspan="${daysInMonth - 2}" style="border:none;"></td></tr>`; });
-  downloadExcel(`Hmerologiako_Sentoni_${MONTHS[month]}_${year}`, html + '</table>');
+
+  html += `<tr><td colspan="${daysInMonth + 2}" style="border:none;height:20px;"></td></tr>`;
+
+  html += `<tr><td colspan="${daysInMonth + 2}" class="legend-title" style="font-size:16px;">ΥΠΟΜΝΗΜΑ — ΑΔΕΙΕΣ</td></tr>`;
+  db.leaveTypes.forEach(t => {
+    html += `<tr><td colspan="2" class="legend-cell">${t}</td><td colspan="2" class="legend-cell" style="color:#1d4ed8;">${getAbbr(t)}</td><td colspan="${daysInMonth - 2}" style="border:none;"></td></tr>`;
+  });
+
+  html += `<tr><td colspan="${daysInMonth + 2}" class="legend-title" style="font-size:16px;">ΥΠΟΜΝΗΜΑ — ΥΠΗΡΕΣΙΑ</td></tr>`;
+  db.serviceTypes.forEach(t => {
+    html += `<tr><td colspan="2" class="legend-cell">${t}</td><td colspan="2" class="legend-cell" style="color:#b45309;">${getAbbr(t)}</td><td colspan="${daysInMonth - 2}" style="border:none;"></td></tr>`;
+  });
+
+  downloadExcel(`Programmatismos_${MONTHS[month]}_${year}`, html + '</table>');
 }
 
 loadDBFromServer();
