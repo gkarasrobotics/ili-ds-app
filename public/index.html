@@ -2,8 +2,10 @@
 <html lang="el">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+<meta name="theme-color" content="#2d432a" />
 <title>ΙΛΗ ΔΣ – Πρόγραμμα Αδειών</title>
+<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 <style>
   :root {
     --primary: #2d432a; --primary-hover: #1e2e1c; --bg: #f5f2eb;
@@ -12,10 +14,10 @@
   }
   * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
   body { margin: 0; background-color: var(--bg); color: var(--text); min-height: 100vh; }
-  .topbar { background-color: var(--primary); color: white; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; }
+  .topbar { background-color: var(--primary); color: white; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
   .topbar h1 { margin: 0; font-size: 1.2rem; font-weight: 600; letter-spacing: 0.5px; }
   .topbar small { font-size: 0.75rem; opacity: 0.8; display: block; margin-bottom: 0.2rem; }
-  .btn-outline-light { background: transparent; color: white; border: 1px solid rgba(255,255,255,0.4); padding: 0.4rem 0.8rem; border-radius: 6px; cursor: pointer; }
+  .btn-outline-light { background: transparent; color: white; border: 1px solid rgba(255,255,255,0.4); padding: 0.5rem 0.9rem; border-radius: 6px; cursor: pointer; font-size: 0.9rem; touch-action: manipulation; }
   .btn-outline-light:hover { background: rgba(255,255,255,0.1); }
   .container { max-width: 1200px; margin: 2rem auto; padding: 0 1rem; }
   .card { background: var(--card); border-radius: 10px; padding: 1.5rem; box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-bottom: 1.5rem; border: 1px solid var(--border); }
@@ -27,18 +29,18 @@
   .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
   .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
   .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
-  .btn { padding: 0.6rem 1rem; border-radius: 6px; border: none; font-weight: 600; font-size: 0.9rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; }
+  .btn { padding: 0.6rem 1rem; border-radius: 6px; border: none; font-weight: 600; font-size: 0.9rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
   .btn-primary { background: var(--primary); color: white; }
   .btn-primary:hover { background: var(--primary-hover); }
   .btn-success { background: var(--success); color: white; }
   .btn-success:hover { background: #15803d; }
   .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
   .btn-outline:hover { background: #f8fafc; }
-  .btn-danger { color: var(--danger); background: transparent; padding: 0.2rem; border: none; cursor: pointer; }
+  .btn-danger { color: var(--danger); background: transparent; padding: 0.3rem; border: none; cursor: pointer; font-size: 0.85rem; }
   .btn-danger:hover { text-decoration: underline; }
   table { width: 100%; border-collapse: collapse; font-size: 0.9rem; margin-top: 1rem; }
   th, td { padding: 0.75rem; text-align: left; border-bottom: 1px solid var(--border); }
-  th { color: #64748b; font-weight: 600; font-size: 0.8rem; text-transform: uppercase; }
+  th { color: #64748b; font-weight: 600; font-size: 0.8rem; text-transform: uppercase; white-space: nowrap; }
   .text-right { text-align: right; }
   .sum-col { background: #eaf3e6; font-weight: 700; text-align: center; }
   .cat-leave { color: #1d4ed8; font-weight: 600; font-size: 0.8rem; }
@@ -49,22 +51,100 @@
   .stats { display: flex; gap: 1.6rem; margin: 1.5rem 0; flex-wrap: wrap; }
   .stat-box span:first-child { font-size: 0.75rem; color: #64748b; font-weight: 600; display: block; }
   .stat-box span:last-child { font-size: 1.6rem; font-weight: bold; color: var(--primary); }
-  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 100; }
-  .modal { background: white; padding: 2rem; border-radius: 10px; width: 420px; max-width: 90%; max-height: 90vh; overflow-y: auto; }
-  .group-item { display: flex; justify-content: space-between; align-items: center; padding: 1rem; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 0.5rem; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 100; padding: 1rem; }
+  .modal { background: white; padding: 2rem; border-radius: 10px; width: 420px; max-width: 100%; max-height: 90vh; overflow-y: auto; }
+  .group-item { display: flex; justify-content: space-between; align-items: center; padding: 1rem; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 0.5rem; gap: 1rem; flex-wrap: wrap; }
   .list-group { margin-top: 1rem; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
-  .list-item { display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 1rem; border-bottom: 1px solid var(--border); background: #fff; }
+  .list-item { display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 1rem; border-bottom: 1px solid var(--border); background: #fff; gap: 0.5rem; }
   .list-item:nth-child(even) { background: #f8fafc; }
   .drag-list { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 1rem; }
   .drag-item { display: flex; align-items: center; gap: 1rem; padding: 0.75rem 1rem; background: #fff; border: 1px solid var(--border); border-radius: 8px; cursor: grab; }
   .drag-item.dragging { opacity: 0.5; border: 2px dashed var(--primary); }
   .drag-controls { display: flex; flex-direction: column; align-items: center; gap: 2px; }
   .drag-handle { font-size: 1.5rem; color: #94a3b8; line-height: 1; }
-  .btn-arrow { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 4px; cursor: pointer; font-size: 0.8rem; padding: 2px 6px; }
+  .btn-arrow { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 4px; cursor: pointer; font-size: 0.8rem; padding: 2px 6px; touch-action: manipulation; }
   .btn-arrow:hover { background: var(--primary); color: white; }
-  .drag-content { flex: 1; display: flex; justify-content: space-between; align-items: center; }
+  .drag-content { flex: 1; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
   .drag-info strong { font-size: 0.95rem; color: var(--primary); display: block; }
   .drag-info span { font-size: 0.8rem; color: #64748b; }
+  .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .admin-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+  .admin-toolbar .toolbar-period { display: flex; align-items: center; gap: 1rem; }
+  .admin-toolbar .toolbar-period label { margin: 0; white-space: nowrap; }
+  .admin-toolbar .toolbar-period select { width: auto; }
+  .admin-toolbar .toolbar-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  .loading-msg { text-align: center; color: #64748b; padding: 2rem; }
+  label input[type="radio"] { width: auto; margin-right: 0.3rem; vertical-align: middle; }
+  .role-switch { display: flex; gap: 1.5rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+  .role-switch label { font-size: 1rem; font-weight: 600; color: #334155; margin: 0; cursor: pointer; display: inline-flex; align-items: center; }
+
+  /* ================= TABLET ================= */
+  @media (max-width: 1024px) {
+    .grid-4 { grid-template-columns: 1fr 1fr; }
+  }
+
+  /* ================= MOBILE ================= */
+  @media (max-width: 768px) {
+    .topbar { padding: 0.85rem 1rem; flex-direction: column; align-items: flex-start; }
+    .topbar h1 { font-size: 1.05rem; }
+    .topbar small { font-size: 0.7rem; }
+    .topbar .btn-outline-light { align-self: stretch; text-align: center; }
+    .container { margin: 1rem auto; padding: 0 0.75rem; }
+    .card { padding: 1rem; margin-bottom: 1rem; border-radius: 8px; }
+    .card h2 { font-size: 1.1rem; }
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+
+    .tabs { width: 100%; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; padding: 0.25rem; gap: 0.25rem; }
+    .tab { flex-shrink: 0; padding: 0.5rem 0.85rem; font-size: 0.8rem; }
+
+    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; width: 100%; margin: 1rem 0; }
+    .stat-box span:first-child { font-size: 0.7rem; }
+    .stat-box span:last-child { font-size: 1.35rem; }
+
+    .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 -1rem; padding: 0 1rem; }
+    table { font-size: 0.82rem; min-width: 620px; }
+    th, td { padding: 0.5rem 0.4rem; }
+    th { font-size: 0.7rem; }
+
+    .btn { padding: 0.65rem 1rem; font-size: 0.9rem; }
+    .modal { padding: 1.25rem; }
+    .modal h3 { font-size: 1.05rem; }
+
+    .admin-toolbar { flex-direction: column; align-items: stretch; }
+    .admin-toolbar .toolbar-period { justify-content: center; flex-wrap: wrap; }
+    .admin-toolbar .toolbar-period select { width: auto; flex: 1; min-width: 90px; }
+    .admin-toolbar .toolbar-actions { flex-direction: column; gap: 0.5rem; }
+    .admin-toolbar .toolbar-actions .btn { width: 100%; }
+
+    .drag-item { flex-direction: column; align-items: stretch; gap: 0.6rem; padding: 0.85rem; }
+    .drag-controls { flex-direction: row; justify-content: center; gap: 0.5rem; }
+    .drag-handle { display: none; }
+    .drag-content { flex-direction: column; align-items: stretch; gap: 0.6rem; }
+    .drag-content > div:last-child { display: flex; flex-wrap: wrap; gap: 0.4rem; width: 100%; }
+    .drag-content > div:last-child .btn { flex: 1; min-width: 90px; }
+    .drag-content > div:last-child .btn-danger { flex: 0 0 auto; min-width: auto; padding: 0.5rem 0.8rem; }
+    .btn-arrow { padding: 0.5rem 0.9rem; min-width: 44px; min-height: 44px; font-size: 1rem; }
+
+    input, select { font-size: 16px !important; padding: 0.7rem 0.8rem; }
+    label { font-size: 0.85rem; }
+
+    .group-item { flex-direction: column; align-items: stretch; }
+    .group-item .btn { width: 100%; }
+
+    .role-switch { flex-direction: column; gap: 0.75rem; }
+    .role-switch label { font-size: 1rem; }
+    label input[type="radio"] { transform: scale(1.4); margin-right: 0.5rem; }
+  }
+
+  @media (max-width: 480px) {
+    .topbar h1 { font-size: 0.95rem; }
+    .card h2 { font-size: 1rem; }
+    .stat-box span:last-child { font-size: 1.15rem; }
+    .tab { font-size: 0.75rem; padding: 0.45rem 0.7rem; }
+    table { font-size: 0.78rem; min-width: 560px; }
+    th, td { padding: 0.4rem 0.3rem; }
+    .btn { font-size: 0.85rem; padding: 0.6rem 0.9rem; }
+  }
 </style>
 </head>
 <body>
@@ -95,7 +175,7 @@
     <div class="topbar"><div><small>ΕΙΣΟΔΟΣ</small><h1>Στοιχεία Χρήστη</h1></div><button class="btn-outline-light" onclick="showView('groups')">← Πίσω</button></div>
     <div class="container" style="max-width: 500px;">
       <div class="card">
-        <div style="display:flex; gap:1rem; margin-bottom:1.5rem;">
+        <div class="role-switch">
           <label><input type="radio" name="role" value="member" checked onchange="toggleLoginRole('member')"> Μέλος</label>
           <label><input type="radio" name="role" value="admin" onchange="toggleLoginRole('admin')"> Διαχειριστής</label>
         </div>
@@ -127,7 +207,7 @@
         <p style="color:#64748b; font-size:0.85rem; margin-top:-0.5rem;">
           Επιλέξτε πρώτα αν πρόκειται για <b>Άδεια</b> ή για <b>Υπηρεσία</b>. Καταχωρείται μόνο το ένα από τα δύο.
         </p>
-        <div class="grid-3" style="margin-top:1rem;">
+        <div class="grid-4" style="margin-top:1rem;">
           <div class="form-group">
             <label>Κατηγορία</label>
             <select id="u-cat" onchange="toggleUserCat()">
@@ -145,10 +225,12 @@
       </div>
       <div class="card">
         <h2>Οι Καταχωρήσεις Μου</h2>
-        <table>
-          <thead><tr><th>Κατηγορία</th><th>Είδος</th><th>Έναρξη</th><th>Λήξη</th><th class="text-right">Ημέρες</th><th class="text-right">Ενέργειες</th></tr></thead>
-          <tbody id="u-table-body"></tbody>
-        </table>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Κατηγορία</th><th>Είδος</th><th>Έναρξη</th><th>Λήξη</th><th class="text-right">Ημέρες</th><th class="text-right">Ενέργειες</th></tr></thead>
+            <tbody id="u-table-body"></tbody>
+          </table>
+        </div>
       </div>
     </div>
   </div>
@@ -157,11 +239,11 @@
   <div id="view-admin" class="hidden">
     <div class="topbar"><div><small>ΙΛΗ ΔΣ - ΔΙΑΧΕΙΡΙΣΗ</small><h1>Περιβάλλον Διαχειριστή</h1></div><button class="btn-outline-light" onclick="logout()">Έξοδος</button></div>
     <div class="container">
-      <div class="card" style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:1rem;">
-        <div style="display:flex; align-items:center; gap:1rem;">
-          <label style="margin:0;">ΠΕΡΙΟΔΟΣ:</label>
-          <select id="admin-month" onchange="refreshAll()" style="width:150px;"></select>
-          <select id="admin-year" onchange="refreshAll()" style="width:100px;"></select>
+      <div class="card admin-toolbar">
+        <div class="toolbar-period">
+          <label>ΠΕΡΙΟΔΟΣ:</label>
+          <select id="admin-month" onchange="refreshAll()"></select>
+          <select id="admin-year" onchange="refreshAll()"></select>
         </div>
         <div class="stats">
           <div class="stat-box"><span>Μέλη</span><span id="stat-members">0</span></div>
@@ -169,9 +251,10 @@
           <div class="stat-box"><span>Ημέρες αδειών</span><span id="stat-leave-days">0</span></div>
           <div class="stat-box"><span>Ημέρες υπηρεσίας</span><span id="stat-service-days">0</span></div>
         </div>
-        <div style="display:flex; gap:0.5rem;">
-          <button class="btn btn-primary" onclick="exportTotalExcel()">📄 Excel Λίστας</button>
-          <button class="btn btn-success" onclick="exportCalendarExcel()">📅 Ημερολογιακό Excel</button>
+        <div class="toolbar-actions">
+          <button class="btn btn-primary" onclick="exportTotalXLSX()">📄 Excel Λίστας</button>
+          <button class="btn btn-success" onclick="exportCalendarXLSX('full')">📅 Ημερολογιακό Πλήρες</button>
+          <button class="btn btn-outline" onclick="exportCalendarXLSX('leaves')">📅 Ημερολογιακό Άδειες</button>
         </div>
       </div>
       <div class="tabs">
@@ -184,16 +267,18 @@
 
       <div class="card" id="content-detailed">
         <h2>Αναλυτικές Καταχωρήσεις</h2>
-        <table>
-          <thead><tr><th>Βαθμός</th><th>Επώνυμο</th><th>Όνομα</th><th>Κατηγορία</th><th>Είδος</th><th>Έναρξη</th><th>Λήξη</th><th class="text-right">Ημέρες</th><th class="text-right">Ενέργειες</th></tr></thead>
-          <tbody id="admin-table-body"></tbody>
-        </table>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Βαθμός</th><th>Επώνυμο</th><th>Όνομα</th><th>Κατηγορία</th><th>Είδος</th><th>Έναρξη</th><th>Λήξη</th><th class="text-right">Ημέρες</th><th class="text-right">Ενέργειες</th></tr></thead>
+            <tbody id="admin-table-body"></tbody>
+          </table>
+        </div>
       </div>
 
       <div class="card hidden" id="content-summary">
         <h2>Συγκεντρωτικός Πίνακας</h2>
         <p style="color:#64748b; font-size:0.85rem;">Οι άδειες και η υπηρεσία εμφανίζονται σε ξεχωριστές ομάδες στηλών με δικά τους σύνολα.</p>
-        <div style="overflow-x:auto;"><table id="summary-table"><thead id="summary-head"></thead><tbody id="summary-body"></tbody></table></div>
+        <div class="table-scroll"><table id="summary-table"><thead id="summary-head"></thead><tbody id="summary-body"></tbody></table></div>
       </div>
 
       <div class="card hidden" id="content-leave-types">
@@ -215,7 +300,7 @@
       </div>
 
       <div class="card hidden" id="content-users">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap;">
           <h2>Διαχείριση Χρηστών</h2>
           <button class="btn btn-outline" onclick="autoSortUsers()">⬇️ Αυτόματη Ταξινόμηση</button>
         </div>
@@ -296,22 +381,28 @@ const API_URL = '/api/data';
 const LS_KEY = 'iliDS_db_v2';
 const RANK_WEIGHTS = { "ΣΤΡΑΤΗΓΟΣ": 100, "ΑΝΤΙΣΤΡΑΤΗΓΟΣ": 95, "ΥΠΟΣΤΡΑΤΗΓΟΣ": 90, "ΣΥΝΤΑΓΜΑΤΑΡΧΗΣ": 80, "ΑΝΤΙΣΥΝΤΑΓΜΑΤΑΡΧΗΣ": 70, "ΤΑΓΜΑΤΑΡΧΗΣ": 60, "ΛΟΧΑΓΟΣ": 50, "ΥΠΟΛΟΧΑΓΟΣ": 40, "ΑΝΘΥΠΟΛΟΧΑΓΟΣ": 30, "ΑΝΘΥΠΑΣΠΙΣΤΗΣ": 20, "ΕΠΙΛΟΧΙΑΣ": 15, "ΛΟΧΙΑΣ": 10, "ΔΕΚΑΝΕΑΣ": 5, "ΣΤΡΑΤΙΩΤΗΣ": 1 };
 
+const thinBorder = {
+  top:    { style: 'thin', color: { argb: 'FF9AA5B1' } },
+  left:   { style: 'thin', color: { argb: 'FF9AA5B1' } },
+  bottom: { style: 'thin', color: { argb: 'FF9AA5B1' } },
+  right:  { style: 'thin', color: { argb: 'FF9AA5B1' } }
+};
+
 let db = { groups: [], users: [], entries: [], leaveTypes: [], serviceTypes: [] };
 let currentGroup = null, currentUser = null, currentRole = null;
-let USE_LOCAL = false;   // fallback αν δεν υπάρχει διακομιστής
+let USE_LOCAL = false;
 
-/* ================= ΒΟΗΘΗΤΙΚΕΣ ΚΑΤΗΓΟΡΙΑΣ ================= */
+/* ================= ΚΑΤΗΓΟΡΙΑ ================= */
 function catOf(e) {
   if (!e) return 'ΑΔΕΙΑ';
   if (e.cat === 'ΥΠΗΡΕΣΙΑ' || e.cat === 'ΑΔΕΙΑ') return e.cat;
-  // παλιές εγγραφές χωρίς cat
   return (e.serviceType && !e.type) ? 'ΥΠΗΡΕΣΙΑ' : 'ΑΔΕΙΑ';
 }
 function entryLabel(e) {
   return catOf(e) === 'ΥΠΗΡΕΣΙΑ' ? (e.serviceType || '—') : (e.type || '—');
 }
 
-/* ================= ΦΟΡΤΩΣΗ / ΑΠΟΘΗΚΕΥΣΗ ================= */
+/* ================= ΦΟΡΤΩΣΗ ================= */
 async function loadDBFromServer() {
   try {
     const res = await fetch(API_URL);
@@ -320,30 +411,31 @@ async function loadDBFromServer() {
   } catch (err) {
     USE_LOCAL = true;
     try { db = JSON.parse(localStorage.getItem(LS_KEY) || '{}'); } catch (e) { db = {}; }
-    console.warn("Διακομιστής μη διαθέσιμος — χρήση localStorage.", err);
   }
-
   if (!db || typeof db !== 'object') db = {};
-  if (!db.groups || db.groups.length === 0) { db.groups = [{ id: '1', name: 'ΙΛΗ ΔΣ', code: '7777' }]; }
-  if (!db.users) db.users = [];
-  if (!db.entries) db.entries = [];
+  let needsSave = false;
+
+  if (!db.groups || db.groups.length === 0) {
+    db.groups = [{ id: '1', name: 'ΙΛΗ ΔΣ', code: '7777' }]; needsSave = true;
+  }
+  if (!db.users) { db.users = []; needsSave = true; }
+  if (!db.entries) { db.entries = []; needsSave = true; }
   if (!db.leaveTypes || db.leaveTypes.length === 0) {
     db.leaveTypes = ["ΑΔΕΙΑ ΚΑΝΟΝΙΚΗ","ΑΔΕΙΑ ΑΜΔ","ΑΔΕΙΑ ΤΙΜΗΤΙΚΗ","ΑΠΑΛΛΑΓΗ","ΣΧΟΛΕΙΟ","ΕΤΗΣΙΑ","ΑΔΕΙΑ ΑΝΑΡΡΩΤΙΚΗ","ΑΔΕΙΑ ΑΙΜΟΔΟΤΙΚΗ","ΥΕΕΘΑ","ΕΛΕΥΘΕΡΟΣ ΥΠΗΡΕΣΙΑΣ","ΕΛΕΥΘΕΡΟΣ ΑΣΚΗΣΕΩΝ","ΦΥΛΛΟ ΠΟΡΕΙΑΣ"];
+    needsSave = true;
   }
   if (!db.serviceTypes || db.serviceTypes.length === 0) {
     db.serviceTypes = ["ΠΕΡΙΠΟΛΟ", "ΣΚΟΠΟΣ", "ΓΡΑΦΕΙΟ", "ΜΑΓΕΙΡΕΙΟ", "ΕΞΩΦΥΛΑΚΙΟ"];
+    needsSave = true;
   }
 
-  // Μετανάστευση παλιών εγγραφών: προσθήκη cat
-  let migrated = false;
   db.entries.forEach(e => {
-    if (!e.cat) { e.cat = (e.serviceType && !e.type) ? 'ΥΠΗΡΕΣΙΑ' : 'ΑΔΕΙΑ'; migrated = true; }
+    if (!e.cat) { e.cat = (e.serviceType && !e.type) ? 'ΥΠΗΡΕΣΙΑ' : 'ΑΔΕΙΑ'; needsSave = true; }
   });
-
-  db.users.forEach((u, i) => { if (u.order === undefined) u.order = i; });
+  db.users.forEach((u, i) => { if (u.order === undefined) { u.order = i; needsSave = true; } });
   db.users.sort((a, b) => a.order - b.order);
 
-  if (migrated) await saveDB();
+  if (needsSave) await saveDB();
 
   document.getElementById('loading-screen').classList.add('hidden');
   document.getElementById('app-content').classList.remove('hidden');
@@ -351,20 +443,12 @@ async function loadDBFromServer() {
 }
 
 async function saveDB() {
-  if (USE_LOCAL) {
-    localStorage.setItem(LS_KEY, JSON.stringify(db));
-    return;
-  }
+  if (USE_LOCAL) { localStorage.setItem(LS_KEY, JSON.stringify(db)); return; }
   try {
-    await fetch(API_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(db)
-    });
+    await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(db) });
   } catch (err) {
     USE_LOCAL = true;
     localStorage.setItem(LS_KEY, JSON.stringify(db));
-    console.warn("Αποτυχία αποστολής — αποθήκευση τοπικά.", err);
   }
 }
 
@@ -372,6 +456,7 @@ function showView(view) {
   ['groups','login','user','admin'].forEach(v => document.getElementById('view-'+v).classList.add('hidden'));
   document.getElementById('view-'+view).classList.remove('hidden');
   if (view === 'groups') renderGroups();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 function daysBetween(start, end) { if (!start || !end) return 0; const a = new Date(start + "T00:00:00"), b = new Date(end + "T00:00:00"); return isNaN(a)||isNaN(b)||b<a?0:Math.round((b-a)/86400000)+1; }
@@ -396,7 +481,7 @@ async function syncUsersFromEntries() {
   if (changed) await saveDB();
 }
 
-/* ================= DRAG & DROP ================= */
+/* ================= DRAG ================= */
 let draggedItemId = null;
 function handleDragStart(e) { draggedItemId = e.currentTarget.dataset.id; e.currentTarget.classList.add('dragging'); }
 function handleDragOver(e) { e.preventDefault(); }
@@ -414,7 +499,7 @@ async function moveUserDown(id) { const idx = db.users.findIndex(u=>u.id===id); 
 async function autoSortUsers() { if(!confirm("Αυτόματη ταξινόμηση;")) return; db.users.sort((a,b)=>(RANK_WEIGHTS[b.rank.toUpperCase()]||0)-(RANK_WEIGHTS[a.rank.toUpperCase()]||0)||a.lastName.localeCompare(b.lastName)); db.users.forEach((u,i)=>u.order=i); await refreshAll(); }
 
 /* ================= GROUPS / LOGIN ================= */
-function renderGroups() { document.getElementById('groups-list').innerHTML = db.groups.map(g => `<div class="group-item"><div><h3>${g.name}</h3><p>Κωδικός: ${g.code}</p></div><button class="btn btn-primary" onclick="goToLogin('${g.id}')">👤 Είσοδος</button></div>`).join(''); }
+function renderGroups() { document.getElementById('groups-list').innerHTML = db.groups.map(g => `<div class="group-item"><div><h3 style="margin:0 0 0.25rem 0;">${g.name}</h3><p style="margin:0;color:#64748b;font-size:0.85rem;">Κωδικός: ${g.code}</p></div><button class="btn btn-primary" onclick="goToLogin('${g.id}')">👤 Είσοδος</button></div>`).join(''); }
 async function createGroup() {
   const name = document.getElementById('new-group-name').value.trim(), code = document.getElementById('new-group-code').value.trim();
   if(!name || code.length !== 4) return alert("Συμπληρώστε όνομα και 4ψήφιο κωδικό.");
@@ -464,16 +549,13 @@ function toggleUserCat() {
   document.getElementById('u-leave-wrap').classList.toggle('hidden', cat !== 'ΑΔΕΙΑ');
   document.getElementById('u-service-wrap').classList.toggle('hidden', cat !== 'ΥΠΗΡΕΣΙΑ');
 }
-
 function renderUserTable() {
   document.getElementById('u-leaveType').innerHTML = db.leaveTypes.map(t => `<option value="${t}">${t}</option>`).join('');
   document.getElementById('u-serviceType').innerHTML = db.serviceTypes.map(t => `<option value="${t}">${t}</option>`).join('');
   toggleUserCat();
-
   const list = db.entries.filter(e => e.groupId === currentGroup.id && e.rank === currentUser.rank && e.firstName === currentUser.firstName && e.lastName === currentUser.lastName);
-
   document.getElementById('u-table-body').innerHTML = !list.length
-    ? `<tr><td colspan="6" style="text-align:center;">Καμία καταχώρηση.</td></tr>`
+    ? `<tr><td colspan="6" style="text-align:center;color:#64748b;">Καμία καταχώρηση.</td></tr>`
     : list.map(e => {
         const cat = catOf(e);
         const catCls = cat === 'ΥΠΗΡΕΣΙΑ' ? 'cat-service' : 'cat-leave';
@@ -487,29 +569,20 @@ function renderUserTable() {
         </tr>`;
       }).join('');
 }
-
 async function addUserLeave() {
   const cat = document.getElementById('u-cat').value;
   const start = document.getElementById('u-start').value, end = document.getElementById('u-end').value;
   const errEl = document.getElementById('u-error');
-
   if(!start || !end) { errEl.textContent = "Επιλέξτε ημερομηνίες."; return; }
   if(new Date(end) < new Date(start)) { errEl.textContent = "Η λήξη δεν μπορεί να είναι πριν την έναρξη."; return; }
-
   const type = cat === 'ΑΔΕΙΑ' ? document.getElementById('u-leaveType').value : '';
   const serviceType = cat === 'ΥΠΗΡΕΣΙΑ' ? document.getElementById('u-serviceType').value : '';
-
   db.entries.push({
-    id: Date.now().toString(),
-    groupId: currentGroup.id,
+    id: Date.now().toString(), groupId: currentGroup.id,
     rank: currentUser.rank, firstName: currentUser.firstName, lastName: currentUser.lastName,
-    cat, type, serviceType,
-    start, end, createdAt: new Date().toISOString()
+    cat, type, serviceType, start, end, createdAt: new Date().toISOString()
   });
-
-  document.getElementById('u-start').value = '';
-  document.getElementById('u-end').value = '';
-  errEl.textContent = '';
+  document.getElementById('u-start').value = ''; document.getElementById('u-end').value = ''; errEl.textContent = '';
   await refreshAll();
 }
 async function deleteEntry(id) { if(!confirm("Διαγραφή;")) return; db.entries = db.entries.filter(e => e.id !== id); await refreshAll(); }
@@ -536,7 +609,6 @@ async function switchTab(tab) {
 function renderAdmin() {
   const filtered = getFiltered();
   const orderOf = e => { const u = db.users.find(x => x.rank===e.rank && x.firstName===e.firstName && x.lastName===e.lastName); return u ? u.order : 999; };
-
   const leaveEntries   = filtered.filter(e => catOf(e) === 'ΑΔΕΙΑ');
   const serviceEntries = filtered.filter(e => catOf(e) === 'ΥΠΗΡΕΣΙΑ');
 
@@ -545,9 +617,8 @@ function renderAdmin() {
   document.getElementById('stat-leave-days').textContent   = leaveEntries.reduce((a,c) => a + daysBetween(c.start, c.end), 0);
   document.getElementById('stat-service-days').textContent = serviceEntries.reduce((a,c) => a + daysBetween(c.start, c.end), 0);
 
-  // Αναλυτικά
   document.getElementById('admin-table-body').innerHTML = !filtered.length
-    ? `<tr><td colspan="9" style="text-align:center;">Καμία καταχώρηση.</td></tr>`
+    ? `<tr><td colspan="9" style="text-align:center;color:#64748b;">Καμία καταχώρηση.</td></tr>`
     : filtered.slice().sort((a,b) => orderOf(a) - orderOf(b)).map(e => {
         const cat = catOf(e);
         const catCls = cat === 'ΥΠΗΡΕΣΙΑ' ? 'cat-service' : 'cat-leave';
@@ -558,34 +629,32 @@ function renderAdmin() {
           <td>${fmtDate(e.start)}</td><td>${fmtDate(e.end)}</td>
           <td class="text-right">${daysBetween(e.start,e.end)}</td>
           <td class="text-right">
-            <button class="btn-outline" onclick="openEdit('${e.id}')">✎</button>
+            <button class="btn-outline btn" style="padding:0.3rem 0.5rem;font-size:0.8rem;" onclick="openEdit('${e.id}')">✎</button>
             <button class="btn-danger" onclick="deleteEntry('${e.id}')">🗑️</button>
           </td></tr>`;
       }).join('');
 
-  // Συγκεντρωτικός: ξεχωριστά σύνολα αδειών & υπηρεσίας
   const leaveDays = {}, leaveDates = {}, serviceDays = {}, serviceDates = {};
   filtered.forEach(e => {
     const key = `${e.rank}|${e.firstName}|${e.lastName}`;
     const lab = entryLabel(e);
     const d = daysBetween(e.start, e.end);
     const isService = catOf(e) === 'ΥΠΗΡΕΣΙΑ';
-    const daysObj  = isService ? serviceDays  : leaveDays;
+    const daysObj = isService ? serviceDays : leaveDays;
     const datesObj = isService ? serviceDates : leaveDates;
-
-    if(!daysObj[key]) daysObj[key] = {};
-    if(!datesObj[key]) datesObj[key] = {};
+    if (!daysObj[key]) daysObj[key] = {};
+    if (!datesObj[key]) datesObj[key] = {};
     daysObj[key][lab] = (daysObj[key][lab] || 0) + d;
     (datesObj[key][lab] = datesObj[key][lab] || []).push(`${fmtDate(e.start)} - ${fmtDate(e.end)}`);
   });
 
   const sumOf = o => Object.values(o || {}).reduce((a,b) => a + b, 0);
-  const cell  = arr => (arr && arr.length) ? arr.join('<br>') : '–';
+  const cell = arr => (arr && arr.length) ? arr.join('<br>') : '–';
 
   document.getElementById('summary-head').innerHTML =
     `<tr><th>Α/Α</th><th>Βαθμός</th><th>Ονοματεπώνυμο</th>` +
-    `<th colspan="${db.leaveTypes.length || 1}" style="text-align:center;background:#1d4ed8;">ΑΔΕΙΕΣ</th>` +
-    `<th colspan="${db.serviceTypes.length || 1}" style="text-align:center;background:#b45309;">ΥΠΗΡΕΣΙΑ</th></tr>` +
+    `<th colspan="${db.leaveTypes.length || 1}" style="text-align:center;background:#1d4ed8;color:#fff;">ΑΔΕΙΕΣ</th>` +
+    `<th colspan="${db.serviceTypes.length || 1}" style="text-align:center;background:#b45309;color:#fff;">ΥΠΗΡΕΣΙΑ</th></tr>` +
     `<tr><th></th><th></th><th></th>` +
     db.leaveTypes.map(t => `<th>${t}</th>`).join('') +
     `<th>ΣΥΝΟΛΟ ΑΔΕΙΩΝ</th>` +
@@ -616,7 +685,7 @@ function renderUsersList() {
         </div>
         <div class="drag-content">
           <div class="drag-info"><strong>${u.rank} ${u.lastName} ${u.firstName}</strong></div>
-          <div style="display:flex; gap:0.5rem;">
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
             <button class="btn btn-outline" onclick="openAdminLeaveModal('${u.id}')">📅 Καταχώρηση</button>
             <button class="btn btn-outline" onclick="openEditUser('${u.id}')">✎</button>
             <button class="btn-danger" onclick="deleteUser('${u.id}')">🗑️</button>
@@ -653,7 +722,6 @@ async function saveEditUser() {
     await refreshAll(); closeModal('edit-user-modal');
   }
 }
-
 function renderLeaveTypes() { document.getElementById('leave-types-list').innerHTML = db.leaveTypes.map((t, i) => `<div class="list-item"><span>${t}</span><button class="btn-danger" onclick="deleteLeaveType(${i})">Διαγραφή</button></div>`).join(''); }
 function renderServiceTypes() { document.getElementById('service-types-list').innerHTML = db.serviceTypes.map((t, i) => `<div class="list-item"><span>${t}</span><button class="btn-danger" onclick="deleteServiceType(${i})">Διαγραφή</button></div>`).join(''); }
 async function addLeaveType() { const input = document.getElementById('new-leave-type-input'), val = input.value.trim().toUpperCase(); if(val && !db.leaveTypes.includes(val)) { db.leaveTypes.push(val); await refreshAll(); } input.value = ''; }
@@ -661,7 +729,6 @@ async function deleteLeaveType(index) { if(!confirm("Διαγραφή;")) return
 async function addServiceType() { const input = document.getElementById('new-service-type-input'), val = input.value.trim().toUpperCase(); if(val && !db.serviceTypes.includes(val)) { db.serviceTypes.push(val); await refreshAll(); } input.value = ''; }
 async function deleteServiceType(index) { if(!confirm("Διαγραφή;")) return; db.serviceTypes.splice(index, 1); await refreshAll(); }
 
-/* ---------- ADMIN: προσθήκη καταχώρησης για χρήστη ---------- */
 function toggleAdminCat() {
   const cat = document.getElementById('admin-leave-cat').value;
   document.getElementById('admin-leave-wrap').classList.toggle('hidden', cat !== 'ΑΔΕΙΑ');
@@ -674,8 +741,7 @@ function openAdminLeaveModal(userId) {
   document.getElementById('admin-leave-cat').value = 'ΑΔΕΙΑ';
   document.getElementById('admin-leave-type').innerHTML = db.leaveTypes.map(t => `<option value="${t}">${t}</option>`).join('');
   document.getElementById('admin-leave-service').innerHTML = db.serviceTypes.map(t => `<option value="${t}">${t}</option>`).join('');
-  document.getElementById('admin-leave-start').value = '';
-  document.getElementById('admin-leave-end').value = '';
+  document.getElementById('admin-leave-start').value = ''; document.getElementById('admin-leave-end').value = '';
   toggleAdminCat();
   document.getElementById('admin-add-leave-modal').classList.remove('hidden');
 }
@@ -685,20 +751,15 @@ async function saveAdminLeave() {
   const cat = document.getElementById('admin-leave-cat').value;
   if(!start || !end) return alert("Επιλέξτε ημερομηνίες.");
   if(new Date(end) < new Date(start)) return alert("Η λήξη δεν μπορεί να είναι πριν την έναρξη.");
-
   db.entries.push({
-    id: Date.now().toString(),
-    groupId: u.groupId, rank: u.rank, firstName: u.firstName, lastName: u.lastName,
+    id: Date.now().toString(), groupId: u.groupId, rank: u.rank, firstName: u.firstName, lastName: u.lastName,
     cat,
     type: cat === 'ΑΔΕΙΑ' ? document.getElementById('admin-leave-type').value : '',
     serviceType: cat === 'ΥΠΗΡΕΣΙΑ' ? document.getElementById('admin-leave-service').value : '',
     start, end, createdAt: new Date().toISOString()
   });
-  closeModal('admin-add-leave-modal');
-  await refreshAll();
+  closeModal('admin-add-leave-modal'); await refreshAll();
 }
-
-/* ---------- Επεξεργασία καταχώρησης ---------- */
 function toggleEditCat() {
   const cat = document.getElementById('edit-cat').value;
   document.getElementById('edit-leave-wrap').classList.toggle('hidden', cat !== 'ΑΔΕΙΑ');
@@ -722,63 +783,122 @@ async function saveEdit() {
   const start = document.getElementById('edit-start').value, end = document.getElementById('edit-end').value;
   if(!start || !end) return alert("Επιλέξτε ημερομηνίες.");
   if(new Date(end) < new Date(start)) return alert("Η λήξη δεν μπορεί να είναι πριν την έναρξη.");
-
   e.cat = cat;
   e.type = cat === 'ΑΔΕΙΑ' ? document.getElementById('edit-type').value : '';
   e.serviceType = cat === 'ΥΠΗΡΕΣΙΑ' ? document.getElementById('edit-service').value : '';
   e.start = start; e.end = end;
-
   await refreshAll(); closeModal('edit-modal');
 }
 
-/* ================= EXCEL EXPORTS ================= */
-function downloadExcel(filename, htmlContent) {
-  const template = `\uFEFF<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="UTF-8"><!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>Αδειες</x:Name><x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]--><style>table{border-collapse:collapse;font-family:Arial,sans-serif;width:100%;}th,td{border:2px solid #000;padding:8px;text-align:center!important;vertical-align:middle;white-space:normal!important;word-wrap:break-word;mso-data-placement:same-cell;font-size:12px;}th{background-color:#2d432a;color:#ffffff;font-weight:bold;font-size:14px;}.title{background-color:#ffeb3b;color:#000;font-size:18px;font-weight:bold;}.legend-title{background-color:#2d432a;color:#ffffff;font-weight:bold;}.legend-cell{background-color:#e2e8f0;font-weight:bold;}.weekend{background-color:#ffebee;color:#c62828;font-weight:bold;}.total-col{background-color:#b6d7a8;font-weight:bold;font-size:14px;}.name-col{background-color:#e3f2fd;font-weight:bold;}.row-alt{background-color:#f9f9f9;}.leave-cell{background-color:#e8f0fe;}.service-cell{background-color:#fdf1e0;}</style></head><body>${htmlContent}</body></html>`;
-  const blob = new Blob([template], {type:'application/vnd.ms-excel'}), link = document.createElement("a"), url = URL.createObjectURL(blob);
-  link.href = url; link.download = filename + ".xls"; document.body.appendChild(link); link.click(); document.body.removeChild(link);
+/* ============================================================
+   ΕΞΑΓΩΓΕΣ ΣΕ ΠΡΑΓΜΑΤΙΚΟ XLSX (ExcelJS)
+   ============================================================ */
+function ensureExcelJS() {
+  if (typeof ExcelJS === 'undefined') {
+    alert('Η βιβλιοθήκη Excel δεν φορτώθηκε.\nΕλέγξτε τη σύνδεσή σας στο διαδίκτυο και δοκιμάστε ξανά.');
+    return false;
+  }
+  return true;
 }
 
-function exportTotalExcel() {
+async function downloadWorkbook(wb, filename) {
+  const buffer = await wb.xlsx.writeBuffer();
+  const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/* ---------- 1) Αναλυτικό Excel ---------- */
+async function exportTotalXLSX() {
+  if (!ensureExcelJS()) return;
   let filtered = getFiltered();
-  if(!filtered.length) return alert("Καμία καταχώρηση.");
-  const month = MONTHS[document.getElementById('admin-month').value], year = document.getElementById('admin-year').value;
+  if (!filtered.length) return alert("Καμία καταχώρηση στον επιλεγμένο μήνα.");
+
+  const monthIdx = parseInt(document.getElementById('admin-month').value);
+  const month = MONTHS[monthIdx];
+  const year = document.getElementById('admin-year').value;
   const orderOf = e => { const u = db.users.find(x => x.rank===e.rank && x.firstName===e.firstName && x.lastName===e.lastName); return u ? u.order : 999; };
   filtered = filtered.slice().sort((a,b) => orderOf(a) - orderOf(b));
 
-  let html = `<table><tr><td colspan="8" class="title">ΙΛΗ ΔΣ — Αναλυτικές Καταχωρήσεις — ${month} ${year}</td></tr>`
-    + `<tr><th>Βαθμός</th><th>Επώνυμο</th><th>Όνομα</th><th>Κατηγορία</th><th>Είδος</th><th>Έναρξη</th><th>Λήξη</th><th>Ημέρες</th></tr>`;
+  const wb = new ExcelJS.Workbook();
+  const ws = wb.addWorksheet('Αναλυτικά');
 
-  filtered.forEach((e, index) => {
+  const titleRow = ws.addRow([`ΙΛΗ ΔΣ — Αναλυτικές Καταχωρήσεις — ${month} ${year}`]);
+  ws.mergeCells(1, 1, 1, 8);
+  titleRow.height = 30;
+  titleRow.getCell(1).font = { bold: true, size: 15 };
+  titleRow.getCell(1).alignment = { horizontal: 'center', vertical: 'middle' };
+  titleRow.getCell(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFEB3B' } };
+
+  const headerRow = ws.addRow(['Βαθμός','Επώνυμο','Όνομα','Κατηγορία','Είδος','Έναρξη','Λήξη','Ημέρες']);
+  headerRow.height = 24;
+  headerRow.eachCell(c => {
+    c.font = { bold: true, color: { argb: 'FFFFFFFF' }, size: 11 };
+    c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF2D432A' } };
+    c.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+    c.border = thinBorder;
+  });
+
+  filtered.forEach(e => {
     const cat = catOf(e);
-    const cellCls = cat === 'ΥΠΗΡΕΣΙΑ' ? 'service-cell' : 'leave-cell';
-    html += `<tr class="${index%2===0?'':'row-alt'}">
-      <td class="name-col">${e.rank}</td>
-      <td class="name-col">${e.lastName}</td>
-      <td class="name-col">${e.firstName}</td>
-      <td class="${cellCls}">${cat}</td>
-      <td class="${cellCls}">${entryLabel(e)}</td>
-      <td>${fmtDate(e.start)}</td>
-      <td>${fmtDate(e.end)}</td>
-      <td class="total-col">${daysBetween(e.start,e.end)}</td>
-    </tr>`;
+    const row = ws.addRow([e.rank, e.lastName, e.firstName, cat, entryLabel(e), fmtDate(e.start), fmtDate(e.end), daysBetween(e.start, e.end)]);
+    row.eachCell((c, n) => {
+      c.border = thinBorder;
+      c.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+      if (n === 4 || n === 5) {
+        c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: cat === 'ΥΠΗΡΕΣΙΑ' ? 'FFFDF1E0' : 'FFE8F0FE' } };
+        c.font = { bold: true, color: { argb: cat === 'ΥΠΗΡΕΣΙΑ' ? 'FFB45309' : 'FF1D4ED8' } };
+      }
+      if (n === 8) {
+        c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFB6D7A8' } };
+        c.font = { bold: true };
+      }
+    });
   });
 
   const leaveDays = filtered.filter(e => catOf(e)==='ΑΔΕΙΑ').reduce((a,c)=>a+daysBetween(c.start,c.end),0);
   const serviceDays = filtered.filter(e => catOf(e)==='ΥΠΗΡΕΣΙΑ').reduce((a,c)=>a+daysBetween(c.start,c.end),0);
-  html += `<tr><td colspan="7" style="text-align:right;font-weight:bold;">ΣΥΝΟΛΟ ΗΜΕΡΩΝ ΑΔΕΙΩΝ</td><td class="total-col">${leaveDays}</td></tr>`;
-  html += `<tr><td colspan="7" style="text-align:right;font-weight:bold;">ΣΥΝΟΛΟ ΗΜΕΡΩΝ ΥΠΗΡΕΣΙΑΣ</td><td class="total-col">${serviceDays}</td></tr>`;
 
-  downloadExcel(`Analytikes_${month}_${year}`, html + '</table>');
+  ws.addRow([]);
+  [['ΣΥΝΟΛΟ ΗΜΕΡΩΝ ΑΔΕΙΩΝ', leaveDays, 'FFB6D7A8'], ['ΣΥΝΟΛΟ ΗΜΕΡΩΝ ΥΠΗΡΕΣΙΑΣ', serviceDays, 'FFFDF1E0']].forEach(([label, val, color]) => {
+    const r = ws.addRow([label, '', '', '', '', '', '', val]);
+    ws.mergeCells(r.number, 1, r.number, 7);
+    r.getCell(1).alignment = { horizontal: 'right', vertical: 'middle' };
+    r.getCell(1).font = { bold: true, size: 12 };
+    r.getCell(8).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: color } };
+    r.getCell(8).font = { bold: true, size: 12 };
+    r.getCell(8).alignment = { horizontal: 'center', vertical: 'middle' };
+    r.getCell(8).border = thinBorder;
+  });
+
+  const widths = [14, 20, 15, 12, 24, 12, 12, 10];
+  widths.forEach((w, i) => ws.getColumn(i + 1).width = w);
+  ws.views = [{ state: 'frozen', ySplit: 2 }];
+
+  try { await downloadWorkbook(wb, `Analytikes_${month}_${year}.xlsx`); }
+  catch (err) { alert('Σφάλμα δημιουργίας Excel: ' + err.message); }
 }
 
-function exportCalendarExcel() {
-  const month = parseInt(document.getElementById('admin-month').value), year = parseInt(document.getElementById('admin-year').value);
-  const daysInMonth = new Date(year, month + 1, 0).getDate();
-  const filtered = getFiltered(), usersMap = {};
+/* ---------- 2) Ημερολογιακό Excel (Πλήρες / Μόνο Άδειες) ---------- */
+async function exportCalendarXLSX(mode) {
+  if (!ensureExcelJS()) return;
 
+  const monthIdx = parseInt(document.getElementById('admin-month').value);
+  const year = parseInt(document.getElementById('admin-year').value);
+  const daysInMonth = new Date(year, monthIdx + 1, 0).getDate();
+  const filtered = getFiltered();
+
+  const usersMap = {};
   filtered.forEach(e => {
+    if (mode === 'leaves' && catOf(e) === 'ΥΠΗΡΕΣΙΑ') return;
     const key = `${e.rank}|${e.firstName}|${e.lastName}`;
-    if(!usersMap[key]) usersMap[key] = [];
+    if (!usersMap[key]) usersMap[key] = [];
     usersMap[key].push(e);
   });
 
@@ -788,57 +908,141 @@ function exportCalendarExcel() {
     "ΕΛΕΥΘΕΡΟΣ ΑΣΚΗΣΕΩΝ":"ΕΑ","ΦΥΛΛΟ ΠΟΡΕΙΑΣ":"ΦΠ",
     "ΠΕΡΙΠΟΛΟ":"ΠΕΡ","ΣΚΟΠΟΣ":"ΣΚΟ","ΓΡΑΦΕΙΟ":"ΓΡ","ΜΑΓΕΙΡΕΙΟ":"ΜΑΓ","ΕΞΩΦΥΛΑΚΙΟ":"ΕΞ"
   };
-  const getAbbr = t => { if(!t) return ''; return abbrMap[t] || t.substring(0,3).toUpperCase(); };
+  const getAbbr = t => { if (!t) return ''; return abbrMap[t] || t.substring(0,3).toUpperCase(); };
 
-  let html = `<table><tr><td colspan="${daysInMonth + 2}" class="title" style="font-size:20px;padding:10px;">ΙΛΗ ΔΣ — ΠΡΟΓΡΑΜΜΑΤΙΣΜΟΣ — ${MONTHS[month]} ${year}</td></tr>`;
-  html += `<tr><th style="width:180px;">ΒΑΘΜΟΣ &amp; ΟΝΟΜΑΤΕΠΩΝΥΜΟ</th>`;
-  for (let i = 1; i <= daysInMonth; i++) html += `<th style="width:30px;">${i}</th>`;
-  html += `<th>ΣΥΝΟΛΟ</th></tr>`;
+  const wb = new ExcelJS.Workbook();
+  const ws = wb.addWorksheet(mode === 'leaves' ? 'Άδειες' : 'Πρόγραμμα');
+  const totalCols = daysInMonth + 2;
 
-  html += `<tr><td class="legend-title">ΗΜΕΡΑ</td>`;
+  // Τίτλος
+  const titleText = mode === 'leaves'
+    ? `ΙΛΗ ΔΣ — ΠΡΟΓΡΑΜΜΑ ΑΔΕΙΩΝ — ${MONTHS[monthIdx]} ${year}`
+    : `ΙΛΗ ΔΣ — ΠΡΟΓΡΑΜΜΑΤΙΣΜΟΣ — ${MONTHS[monthIdx]} ${year}`;
+  const titleRow = ws.addRow([titleText]);
+  ws.mergeCells(1, 1, 1, totalCols);
+  titleRow.height = 32;
+  const tc = titleRow.getCell(1);
+  tc.font = { bold: true, size: 16 };
+  tc.alignment = { horizontal: 'center', vertical: 'middle' };
+  tc.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFEB3B' } };
+  tc.border = thinBorder;
+
+  // Επικεφαλίδες
+  const header = ['ΒΑΘΜΟΣ & ΟΝΟΜΑΤΕΠΩΝΥΜΟ'];
+  for (let i = 1; i <= daysInMonth; i++) header.push(String(i));
+  header.push('ΣΥΝΟΛΟ');
+  const headerRow = ws.addRow(header);
+  headerRow.height = 24;
+  headerRow.eachCell(c => {
+    c.font = { bold: true, color: { argb: 'FFFFFFFF' }, size: 11 };
+    c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF2D432A' } };
+    c.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+    c.border = thinBorder;
+  });
+
+  // Ημέρα εβδομάδας
+  const dowRow = ['ΗΜΕΡΑ'];
   for (let i = 1; i <= daysInMonth; i++) {
-    const d = new Date(year, month, i), w = d.getDay()===0 || d.getDay()===6;
-    html += `<td class="legend-cell" style="${w?'background-color:#ffebee;color:#c62828;':''}">${DAYS_OF_WEEK[d.getDay()]}</td>`;
+    const d = new Date(year, monthIdx, i);
+    dowRow.push(DAYS_OF_WEEK[d.getDay()]);
   }
-  html += `<td class="legend-title">-</td></tr>`;
+  dowRow.push('-');
+  const dowRowObj = ws.addRow(dowRow);
+  dowRowObj.height = 18;
+  dowRowObj.eachCell((c, n) => {
+    let isWeekend = false;
+    if (n >= 2 && n <= daysInMonth + 1) {
+      const d = new Date(year, monthIdx, n - 1);
+      isWeekend = d.getDay() === 0 || d.getDay() === 6;
+    }
+    c.font = { bold: true, size: 10, color: { argb: isWeekend ? 'FFC62828' : 'FF000000' } };
+    c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: isWeekend ? 'FFFFEBEE' : 'FFE2E8F0' } };
+    c.alignment = { horizontal: 'center', vertical: 'middle' };
+    c.border = thinBorder;
+  });
 
-  db.users.slice().sort((a,b)=>a.order-b.order).forEach(u => {
+  // Γραμμές χρηστών
+  db.users.slice().sort((a,b) => a.order - b.order).forEach(u => {
     const key = `${u.rank}|${u.firstName}|${u.lastName}`;
     const userEntries = usersMap[key] || [];
-    html += `<tr><td class="name-col">${u.rank} ${u.lastName} ${u.firstName}</td>`;
+    const rowData = [`${u.rank} ${u.lastName} ${u.firstName}`];
     let total = 0;
     for (let i = 1; i <= daysInMonth; i++) {
-      const curr = new Date(year, month, i);
-      let codes = [];
+      const curr = new Date(year, monthIdx, i);
+      const codes = [];
       userEntries.forEach(e => {
-        const s = new Date(e.start+"T00:00:00"), en = new Date(e.end+"T00:00:00");
-        if(curr >= s && curr <= en) {
+        const s = new Date(e.start+'T00:00:00'), en = new Date(e.end+'T00:00:00');
+        if (curr >= s && curr <= en) {
           const lab = catOf(e) === 'ΥΠΗΡΕΣΙΑ' ? e.serviceType : e.type;
           const ab = getAbbr(lab);
-          if(ab && !codes.includes(ab)) codes.push(ab);
+          if (ab && !codes.includes(ab)) codes.push(ab);
         }
       });
-      const w = curr.getDay()===0 || curr.getDay()===6;
-      const txt = codes.join(' / ');
-      html += `<td class="${w?'weekend':''}">${txt}</td>`;
-      if(txt) total++;
+      const txt = codes.join('/');
+      rowData.push(txt || '');
+      if (txt) total++;
     }
-    html += `<td class="total-col">${total}</td></tr>`;
+    rowData.push(total);
+    const row = ws.addRow(rowData);
+    row.height = 20;
+    row.eachCell((c, n) => {
+      c.border = thinBorder;
+      c.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+      c.font = { size: 10 };
+      if (n === 1) {
+        c.font = { bold: true, size: 10 };
+        c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE3F2FD' } };
+        c.alignment = { horizontal: 'left', vertical: 'middle' };
+      } else if (n === totalCols) {
+        c.font = { bold: true, size: 11 };
+        c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFB6D7A8' } };
+      } else {
+        const d = new Date(year, monthIdx, n - 1);
+        if (d.getDay() === 0 || d.getDay() === 6) {
+          c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFF3E0' } };
+        }
+      }
+    });
   });
 
-  html += `<tr><td colspan="${daysInMonth + 2}" style="border:none;height:20px;"></td></tr>`;
+  ws.addRow([]);
 
-  html += `<tr><td colspan="${daysInMonth + 2}" class="legend-title" style="font-size:16px;">ΥΠΟΜΝΗΜΑ — ΑΔΕΙΕΣ</td></tr>`;
-  db.leaveTypes.forEach(t => {
-    html += `<tr><td colspan="2" class="legend-cell">${t}</td><td colspan="2" class="legend-cell" style="color:#1d4ed8;">${getAbbr(t)}</td><td colspan="${daysInMonth - 2}" style="border:none;"></td></tr>`;
+  // Υπόμνημα
+  const legendTitle = ws.addRow([mode === 'leaves' ? 'ΥΠΟΜΝΗΜΑ ΑΔΕΙΩΝ' : 'ΥΠΟΜΝΗΜΑ']);
+  ws.mergeCells(legendTitle.number, 1, legendTitle.number, totalCols);
+  legendTitle.getCell(1).font = { bold: true, size: 12, color: { argb: 'FFFFFFFF' } };
+  legendTitle.getCell(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF2D432A' } };
+  legendTitle.getCell(1).alignment = { horizontal: 'center', vertical: 'middle' };
+  legendTitle.getCell(1).border = thinBorder;
+
+  const legendItems = [];
+  if (mode === 'leaves') {
+    db.leaveTypes.forEach(t => legendItems.push([t, getAbbr(t), 'LEAVE']));
+  } else {
+    db.leaveTypes.forEach(t => legendItems.push([t, getAbbr(t), 'LEAVE']));
+    db.serviceTypes.forEach(t => legendItems.push([t, getAbbr(t), 'SERVICE']));
+  }
+  legendItems.forEach(([label, ab, kind]) => {
+    const r = ws.addRow([label, ab, '', ...Array(totalCols - 3).fill('')]);
+    r.eachCell(c => {
+      c.border = thinBorder;
+      c.alignment = { horizontal: 'center', vertical: 'middle' };
+      c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF8FAFC' } };
+    });
+    r.getCell(1).font = { bold: true, color: { argb: kind === 'SERVICE' ? 'FFB45309' : 'FF1D4ED8' } };
+    r.getCell(2).font = { bold: true, color: { argb: kind === 'SERVICE' ? 'FFB45309' : 'FF1D4ED8' } };
   });
 
-  html += `<tr><td colspan="${daysInMonth + 2}" class="legend-title" style="font-size:16px;">ΥΠΟΜΝΗΜΑ — ΥΠΗΡΕΣΙΑ</td></tr>`;
-  db.serviceTypes.forEach(t => {
-    html += `<tr><td colspan="2" class="legend-cell">${t}</td><td colspan="2" class="legend-cell" style="color:#b45309;">${getAbbr(t)}</td><td colspan="${daysInMonth - 2}" style="border:none;"></td></tr>`;
-  });
+  // Πλάτη στηλών
+  ws.getColumn(1).width = 32;
+  for (let i = 2; i <= daysInMonth + 1; i++) ws.getColumn(i).width = 5;
+  ws.getColumn(totalCols).width = 8;
 
-  downloadExcel(`Programmatismos_${MONTHS[month]}_${year}`, html + '</table>');
+  ws.views = [{ state: 'frozen', xSplit: 1, ySplit: 3 }];
+
+  const filename = `${mode === 'leaves' ? 'Hmerologiako_Adeies' : 'Hmerologiako_plires'}_${MONTHS[monthIdx]}_${year}.xlsx`;
+  try { await downloadWorkbook(wb, filename); }
+  catch (err) { alert('Σφάλμα δημιουργίας Excel: ' + err.message); }
 }
 
 loadDBFromServer();
