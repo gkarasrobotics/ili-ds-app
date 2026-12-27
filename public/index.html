@@ -519,7 +519,13 @@ function fmtDate(iso) { if (!iso) return ""; const [y,m,d] = iso.split("-"); ret
 
 async function refreshAll() {
   await saveDB();
-  if (currentRole === 'admin') { renderAdmin(); renderUsersList(); renderLeaveTypes(); renderServiceTypes(); }
+ if (currentRole === 'admin') {
+    updateAdminYearOptions();
+    renderAdmin();
+    renderUsersList();
+    renderLeaveTypes();
+    renderServiceTypes();
+}
   else if (currentRole === 'member') { renderUserTable(); }
 }
 
@@ -643,11 +649,62 @@ async function addUserLeave() {
 async function deleteEntry(id) { if(!confirm("Διαγραφή;")) return; db.entries = db.entries.filter(e => e.id !== id); await refreshAll(); }
 
 /* ================= ADMIN ================= */
+function updateAdminYearOptions() {
+    const ySel = document.getElementById('admin-year');
+    if (!ySel) return;
+
+    const currentYear = new Date().getFullYear();
+    const previousSelection = parseInt(ySel.value, 10);
+
+    const yearsInEntries = (db.entries || []).flatMap(e => {
+        const years = [];
+
+        if (e.start && /^\d{4}-\d{2}-\d{2}$/.test(e.start))
+            years.push(parseInt(e.start.slice(0, 4), 10));
+
+        if (e.end && /^\d{4}-\d{2}-\d{2}$/.test(e.end))
+            years.push(parseInt(e.end.slice(0, 4), 10));
+
+        return years;
+    }).filter(Number.isFinite);
+
+    const minYear = Math.min(
+        currentYear,
+        ...(yearsInEntries.length ? yearsInEntries : [currentYear])
+    );
+
+    const maxYear = Math.max(
+        currentYear + 5,
+        ...(yearsInEntries.length ? yearsInEntries : [currentYear])
+    );
+
+    ySel.innerHTML = Array.from(
+        { length: maxYear - minYear + 1 },
+        (_, i) => minYear + i
+    ).map(y => `<option value="${y}">${y}</option>`).join('');
+
+    if (Number.isFinite(previousSelection) &&
+        previousSelection >= minYear &&
+        previousSelection <= maxYear) {
+        ySel.value = String(previousSelection);
+    } else {
+        ySel.value = String(currentYear);
+    }
+}
+
 function initAdminFilters() {
-  const mSel = document.getElementById('admin-month'), ySel = document.getElementById('admin-year');
-  mSel.innerHTML = MONTHS.map((m, i) => `<option value="${i}">${m}</option>`).join('');
-  ySel.innerHTML = [new Date().getFullYear(), new Date().getFullYear()+1].map(y => `<option value="${y}">${y}</option>`).join('');
-  document.getElementById('new-user-group').innerHTML = db.groups.map(g => `<option value="${g.id}">${g.name}</option>`).join('');
+    const mSel = document.getElementById('admin-month');
+
+    mSel.innerHTML = MONTHS.map(
+        (m, i) => `<option value="${i}">${m}</option>`
+    ).join('');
+
+    updateAdminYearOptions();
+
+    document.getElementById('new-user-group').innerHTML =
+        db.groups.map(g =>
+            `<option value="${g.id}">${g.name}</option>`
+        ).join('');
 }
 function getFiltered() {
   const m = parseInt(document.getElementById('admin-month').value), y = parseInt(document.getElementById('admin-year').value);
