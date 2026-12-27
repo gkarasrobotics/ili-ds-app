@@ -57,20 +57,6 @@
   .list-group { margin-top: 1rem; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
   .list-item { display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 1rem; border-bottom: 1px solid var(--border); background: #fff; gap: 0.5rem; }
   .list-item:nth-child(even) { background: #f8fafc; }
-
-  .type-style-item { display:grid; grid-template-columns:minmax(180px,1.3fr) repeat(2,minmax(130px,.8fr)) minmax(150px,1fr) auto; gap:.85rem; align-items:center; padding:1rem; border-bottom:1px solid var(--border); background:#fff; }
-  .type-style-item:nth-child(even) { background:#f8fafc; }
-  .type-style-name { font-weight:700; color:var(--primary); overflow-wrap:anywhere; }
-  .color-field { display:flex; flex-direction:column; gap:.35rem; min-width:0; }
-  .color-field label { margin:0; font-size:.75rem; }
-  .color-field input[type="color"] { width:100%; height:42px; padding:3px; cursor:pointer; }
-  .type-style-preview { min-height:42px; display:flex; align-items:center; justify-content:center; border:1px solid #cbd5e1; border-radius:6px; font-weight:800; padding:.4rem; text-align:center; overflow-wrap:anywhere; }
-  .type-style-actions { display:flex; gap:.4rem; flex-wrap:wrap; }
-  @media(max-width:768px) {
-    .type-style-item { grid-template-columns:1fr 1fr; }
-    .type-style-name,.type-style-preview,.type-style-actions { grid-column:1/-1; }
-  }
-
   .drag-list { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 1rem; }
   .drag-item { display: flex; align-items: center; gap: 1rem; padding: 0.75rem 1rem; background: #fff; border: 1px solid var(--border); border-radius: 8px; cursor: grab; }
   .drag-item.dragging { opacity: 0.5; border: 2px dashed var(--primary); }
@@ -296,8 +282,7 @@
       </div>
 
       <div class="card hidden" id="content-leave-types">
-        <h2>Είδη Αδειών — Χρωματισμός ανά είδος</h2>
-        <p style="color:#64748b;font-size:.88rem;">Για κάθε άδεια ορίζετε ανεξάρτητα το γέμισμα του κελιού και το χρώμα της γραμματοσειράς. Οι αλλαγές αποθηκεύονται και εφαρμόζονται στις εξαγωγές Excel.</p>
+        <h2>Είδη Αδειών</h2>
         <div style="display:flex; gap:0.5rem; max-width:400px; margin-bottom:1rem;">
           <input type="text" id="new-leave-type-input" placeholder="Νέο είδος...">
           <button class="btn btn-primary" onclick="addLeaveType()">Προσθήκη</button>
@@ -306,8 +291,7 @@
       </div>
 
       <div class="card hidden" id="content-service-types">
-        <h2>Είδη Υπηρεσίας — Χρωματισμός ανά είδος</h2>
-        <p style="color:#64748b;font-size:.88rem;">Κάθε υπηρεσία έχει δικό της χρώμα κελιού και γραμματοσειράς, ανεξάρτητα από τις υπόλοιπες υπηρεσίες και άδειες.</p>
+        <h2>Είδη Υπηρεσίας</h2>
         <div style="display:flex; gap:0.5rem; max-width:400px; margin-bottom:1rem;">
           <input type="text" id="new-service-type-input" placeholder="Νέο είδος...">
           <button class="btn btn-primary" onclick="addServiceType()">Προσθήκη</button>
@@ -444,45 +428,6 @@ async function loadDBFromServer() {
     db.serviceTypes = ["ΠΕΡΙΠΟΛΟ", "ΣΚΟΠΟΣ", "ΓΡΑΦΕΙΟ", "ΜΑΓΕΙΡΕΙΟ", "ΕΞΩΦΥΛΑΚΙΟ"];
     needsSave = true;
   }
-
-  // Ξεχωριστές ρυθμίσεις χρωμάτων για ΚΑΘΕ είδος άδειας και υπηρεσίας.
-  if (!db.typeStyles || typeof db.typeStyles !== 'object') {
-    db.typeStyles = { leave: {}, service: {} };
-    needsSave = true;
-  }
-  if (!db.typeStyles.leave || typeof db.typeStyles.leave !== 'object') {
-    db.typeStyles.leave = {};
-    needsSave = true;
-  }
-  if (!db.typeStyles.service || typeof db.typeStyles.service !== 'object') {
-    db.typeStyles.service = {};
-    needsSave = true;
-  }
-  const leavePalette = [
-    ['#FFF2CC','#7F6000'], ['#DDEBF7','#1F4E79'], ['#F4CCCC','#990000'],
-    ['#E2F0D9','#274E13'], ['#E4DFEC','#351C75'], ['#FCE4D6','#843C0C'],
-    ['#D9EAD3','#38761D'], ['#D9D2E9','#20124D'], ['#CFE2F3','#073763'],
-    ['#F4CCCC','#660000'], ['#FFF2CC','#783F04'], ['#D0E0E3','#134F5C']
-  ];
-  const servicePalette = [
-    ['#FCE4D6','#843C0C'], ['#D9EAD3','#274E13'], ['#D9D2E9','#351C75'],
-    ['#CFE2F3','#073763'], ['#F4CCCC','#990000'], ['#FFF2CC','#7F6000'],
-    ['#D0E0E3','#134F5C']
-  ];
-  db.leaveTypes.forEach((type, i) => {
-    if (!db.typeStyles.leave[type]) {
-      const colors = leavePalette[i % leavePalette.length];
-      db.typeStyles.leave[type] = { fill: colors[0], font: colors[1] };
-      needsSave = true;
-    }
-  });
-  db.serviceTypes.forEach((type, i) => {
-    if (!db.typeStyles.service[type]) {
-      const colors = servicePalette[i % servicePalette.length];
-      db.typeStyles.service[type] = { fill: colors[0], font: colors[1] };
-      needsSave = true;
-    }
-  });
 
   db.entries.forEach(e => {
     if (!e.cat) { e.cat = (e.serviceType && !e.type) ? 'ΥΠΗΡΕΣΙΑ' : 'ΑΔΕΙΑ'; needsSave = true; }
@@ -777,109 +722,12 @@ async function saveEditUser() {
     await refreshAll(); closeModal('edit-user-modal');
   }
 }
-function getTypeStyle(kind, type) {
-  const section = kind === 'SERVICE' ? 'service' : 'leave';
-  const fallback = kind === 'SERVICE'
-    ? { fill: '#FCE4D6', font: '#843C0C' }
-    : { fill: '#DDEBF7', font: '#1F4E79' };
-  const saved = db.typeStyles?.[section]?.[type] || {};
-  return {
-    fill: /^#[0-9A-F]{6}$/i.test(saved.fill || '') ? saved.fill : fallback.fill,
-    font: /^#[0-9A-F]{6}$/i.test(saved.font || '') ? saved.font : fallback.font
-  };
-}
-function renderTypeStyleList(kind) {
-  const isService = kind === 'SERVICE';
-  const types = isService ? db.serviceTypes : db.leaveTypes;
-  const targetId = isService ? 'service-types-list' : 'leave-types-list';
-  const deleteName = isService ? 'deleteServiceType' : 'deleteLeaveType';
-  const section = isService ? 'service' : 'leave';
-  document.getElementById(targetId).innerHTML = types.map((type, index) => {
-    const style = getTypeStyle(kind, type);
-    const safeType = String(type).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-    return `<div class="type-style-item">
-      <div class="type-style-name">${safeType}</div>
-      <div class="color-field">
-        <label for="${section}-fill-${index}">Χρώμα γεμίσματος κελιού</label>
-        <input type="color" id="${section}-fill-${index}" value="${style.fill}" oninput="previewTypeStyle('${kind}',${index})">
-      </div>
-      <div class="color-field">
-        <label for="${section}-font-${index}">Χρώμα γραμματοσειράς</label>
-        <input type="color" id="${section}-font-${index}" value="${style.font}" oninput="previewTypeStyle('${kind}',${index})">
-      </div>
-      <div class="type-style-preview" id="${section}-preview-${index}" style="background:${style.fill};color:${style.font};">${safeType}</div>
-      <div class="type-style-actions">
-        <button class="btn btn-primary" onclick="saveTypeStyle('${kind}',${index})">Αποθήκευση</button>
-        <button class="btn-danger" onclick="${deleteName}(${index})">Διαγραφή</button>
-      </div>
-    </div>`;
-  }).join('') || '<div class="list-item">Δεν υπάρχουν καταχωρημένα είδη.</div>';
-}
-function renderLeaveTypes() { renderTypeStyleList('LEAVE'); }
-function renderServiceTypes() { renderTypeStyleList('SERVICE'); }
-function previewTypeStyle(kind, index) {
-  const section = kind === 'SERVICE' ? 'service' : 'leave';
-  const fill = document.getElementById(`${section}-fill-${index}`).value;
-  const font = document.getElementById(`${section}-font-${index}`).value;
-  const preview = document.getElementById(`${section}-preview-${index}`);
-  preview.style.backgroundColor = fill;
-  preview.style.color = font;
-}
-async function saveTypeStyle(kind, index) {
-  const isService = kind === 'SERVICE';
-  const type = (isService ? db.serviceTypes : db.leaveTypes)[index];
-  if (!type) return;
-  const section = isService ? 'service' : 'leave';
-  const fill = document.getElementById(`${section}-fill-${index}`).value.toUpperCase();
-  const font = document.getElementById(`${section}-font-${index}`).value.toUpperCase();
-  if (!db.typeStyles) db.typeStyles = { leave: {}, service: {} };
-  if (!db.typeStyles[section]) db.typeStyles[section] = {};
-  db.typeStyles[section][type] = { fill, font };
-  await refreshAll();
-  alert(`Αποθηκεύτηκαν τα χρώματα για: ${type}`);
-}
-async function addLeaveType() {
-  const input = document.getElementById('new-leave-type-input');
-  const val = input.value.trim().toUpperCase();
-  if (val && !db.leaveTypes.includes(val)) {
-    db.leaveTypes.push(val);
-    if (!db.typeStyles) db.typeStyles = { leave: {}, service: {} };
-    if (!db.typeStyles.leave) db.typeStyles.leave = {};
-    const palette = [['#FFF2CC','#7F6000'],['#DDEBF7','#1F4E79'],['#F4CCCC','#990000'],['#E2F0D9','#274E13'],['#E4DFEC','#351C75']];
-    const c = palette[(db.leaveTypes.length - 1) % palette.length];
-    db.typeStyles.leave[val] = { fill:c[0], font:c[1] };
-    await refreshAll();
-  }
-  input.value = '';
-}
-async function deleteLeaveType(index) {
-  if (!confirm("Διαγραφή;")) return;
-  const type = db.leaveTypes[index];
-  db.leaveTypes.splice(index, 1);
-  if (type && db.typeStyles?.leave) delete db.typeStyles.leave[type];
-  await refreshAll();
-}
-async function addServiceType() {
-  const input = document.getElementById('new-service-type-input');
-  const val = input.value.trim().toUpperCase();
-  if (val && !db.serviceTypes.includes(val)) {
-    db.serviceTypes.push(val);
-    if (!db.typeStyles) db.typeStyles = { leave: {}, service: {} };
-    if (!db.typeStyles.service) db.typeStyles.service = {};
-    const palette = [['#FCE4D6','#843C0C'],['#D9EAD3','#274E13'],['#D9D2E9','#351C75'],['#CFE2F3','#073763'],['#F4CCCC','#990000']];
-    const c = palette[(db.serviceTypes.length - 1) % palette.length];
-    db.typeStyles.service[val] = { fill:c[0], font:c[1] };
-    await refreshAll();
-  }
-  input.value = '';
-}
-async function deleteServiceType(index) {
-  if (!confirm("Διαγραφή;")) return;
-  const type = db.serviceTypes[index];
-  db.serviceTypes.splice(index, 1);
-  if (type && db.typeStyles?.service) delete db.typeStyles.service[type];
-  await refreshAll();
-}
+function renderLeaveTypes() { document.getElementById('leave-types-list').innerHTML = db.leaveTypes.map((t, i) => `<div class="list-item"><span>${t}</span><button class="btn-danger" onclick="deleteLeaveType(${i})">Διαγραφή</button></div>`).join(''); }
+function renderServiceTypes() { document.getElementById('service-types-list').innerHTML = db.serviceTypes.map((t, i) => `<div class="list-item"><span>${t}</span><button class="btn-danger" onclick="deleteServiceType(${i})">Διαγραφή</button></div>`).join(''); }
+async function addLeaveType() { const input = document.getElementById('new-leave-type-input'), val = input.value.trim().toUpperCase(); if(val && !db.leaveTypes.includes(val)) { db.leaveTypes.push(val); await refreshAll(); } input.value = ''; }
+async function deleteLeaveType(index) { if(!confirm("Διαγραφή;")) return; db.leaveTypes.splice(index, 1); await refreshAll(); }
+async function addServiceType() { const input = document.getElementById('new-service-type-input'), val = input.value.trim().toUpperCase(); if(val && !db.serviceTypes.includes(val)) { db.serviceTypes.push(val); await refreshAll(); } input.value = ''; }
+async function deleteServiceType(index) { if(!confirm("Διαγραφή;")) return; db.serviceTypes.splice(index, 1); await refreshAll(); }
 
 function toggleAdminCat() {
   const cat = document.getElementById('admin-leave-cat').value;
@@ -945,11 +793,6 @@ async function saveEdit() {
 /* ============================================================
    ΕΞΑΓΩΓΕΣ ΣΕ ΠΡΑΓΜΑΤΙΚΟ XLSX (ExcelJS)
    ============================================================ */
-function hexToExcelARGB(hex) {
-  const value = String(hex || '#FFFFFF').replace('#', '').toUpperCase();
-  return 'FF' + (value.length === 6 ? value : 'FFFFFF');
-}
-
 function ensureExcelJS() {
   if (typeof ExcelJS === 'undefined') {
     alert('Η βιβλιοθήκη Excel δεν φορτώθηκε.\nΕλέγξτε τη σύνδεσή σας στο διαδίκτυο και δοκιμάστε ξανά.');
@@ -1123,32 +966,20 @@ async function exportCalendarXLSX(mode) {
     const key = `${u.rank}|${u.firstName}|${u.lastName}`;
     const userEntries = usersMap[key] || [];
     const rowData = [`${u.rank} ${u.lastName} ${u.firstName}`];
-    const dayStyles = [];
     let total = 0;
     for (let i = 1; i <= daysInMonth; i++) {
       const curr = new Date(year, monthIdx, i);
-      const matchingEntries = userEntries.filter(e => {
-        const s = new Date(e.start+'T00:00:00'), en = new Date(e.end+'T00:00:00');
-        return curr >= s && curr <= en;
-      });
       const codes = [];
-      matchingEntries.forEach(e => {
-        const lab = catOf(e) === 'ΥΠΗΡΕΣΙΑ' ? e.serviceType : e.type;
-        const ab = getAbbr(lab);
-        if (ab && !codes.includes(ab)) codes.push(ab);
+      userEntries.forEach(e => {
+        const s = new Date(e.start+'T00:00:00'), en = new Date(e.end+'T00:00:00');
+        if (curr >= s && curr <= en) {
+          const lab = catOf(e) === 'ΥΠΗΡΕΣΙΑ' ? e.serviceType : e.type;
+          const ab = getAbbr(lab);
+          if (ab && !codes.includes(ab)) codes.push(ab);
+        }
       });
       const txt = codes.join('/');
       rowData.push(txt || '');
-      // Ένα κελί Excel έχει ένα γέμισμα. Σε ταυτόχρονες καταχωρήσεις
-      // εμφανίζονται όλοι οι κωδικοί και εφαρμόζεται το χρώμα της πρώτης.
-      const firstEntry = matchingEntries[0];
-      if (firstEntry) {
-        const kind = catOf(firstEntry) === 'ΥΠΗΡΕΣΙΑ' ? 'SERVICE' : 'LEAVE';
-        const label = kind === 'SERVICE' ? firstEntry.serviceType : firstEntry.type;
-        dayStyles.push(getTypeStyle(kind, label));
-      } else {
-        dayStyles.push(null);
-      }
       if (txt) total++;
     }
     rowData.push(total);
@@ -1166,16 +997,9 @@ async function exportCalendarXLSX(mode) {
         c.font = { bold: true, size: 11 };
         c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFB6D7A8' } };
       } else {
-        const dayIndex = n - 2;
-        const configuredStyle = dayStyles[dayIndex];
-        if (configuredStyle) {
-          c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: hexToExcelARGB(configuredStyle.fill) } };
-          c.font = { size: 10, bold: true, color: { argb: hexToExcelARGB(configuredStyle.font) } };
-        } else {
-          const d = new Date(year, monthIdx, n - 1);
-          if (d.getDay() === 0 || d.getDay() === 6) {
-            c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFEBEE' } };
-          }
+        const d = new Date(year, monthIdx, n - 1);
+        if (d.getDay() === 0 || d.getDay() === 6) {
+          c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFF00' } };
         }
       }
     });
@@ -1205,11 +1029,8 @@ async function exportCalendarXLSX(mode) {
       c.alignment = { horizontal: 'center', vertical: 'middle' };
       c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF8FAFC' } };
     });
-    const legendStyle = getTypeStyle(kind, label);
-    [1, 2].forEach(col => {
-      r.getCell(col).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: hexToExcelARGB(legendStyle.fill) } };
-      r.getCell(col).font = { bold: true, color: { argb: hexToExcelARGB(legendStyle.font) } };
-    });
+    r.getCell(1).font = { bold: true, color: { argb: kind === 'SERVICE' ? 'FFB45309' : 'FF1D4ED8' } };
+    r.getCell(2).font = { bold: true, color: { argb: kind === 'SERVICE' ? 'FFB45309' : 'FF1D4ED8' } };
   });
 
   // Πλάτη στηλών
