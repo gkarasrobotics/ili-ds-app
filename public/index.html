@@ -999,7 +999,7 @@ async function exportCalendarXLSX(mode) {
       } else {
         const d = new Date(year, monthIdx, n - 1);
         if (d.getDay() === 0 || d.getDay() === 6) {
-          c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFF3E0' } };
+          c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFF00' } };
         }
       }
     });
